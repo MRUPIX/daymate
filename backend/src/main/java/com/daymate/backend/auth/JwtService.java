@@ -2,6 +2,7 @@ package com.daymate.backend.auth;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -30,16 +31,19 @@ public class JwtService {
         this.issuer = issuer;
     }
 
-    IssuedToken issue(UserAccount user) {
+    IssuedToken issue(UserAccount user, AuthSession session) {
         Instant issuedAt = Instant.now();
         Instant expiresAt = issuedAt.plus(expiration);
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(issuer)
                 .issuedAt(issuedAt)
                 .expiresAt(expiresAt)
+                .id(UUID.randomUUID().toString())
                 .subject(user.getId().toString())
+                .claim("sid", session.getId().toString())
                 .claim("email", user.getEmail())
                 .claim("name", user.getFullName())
+                .claim("email_verified", user.isEmailVerified())
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256)
                 .type("JWT")

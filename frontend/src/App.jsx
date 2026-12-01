@@ -1,7 +1,76 @@
-import { useState } from 'react';
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import {
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+import {
+  ApiError,
+  clearStoredAuth,
+  getCurrentUser,
+  login,
+  readStoredAuth,
+  signup,
+  storeAccessToken,
+} from './auth.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const serverFieldMessages = {
+  fullName: 'نام و نام خانوادگی باید بین ۲ تا ۱۰۰ نویسه باشد.',
+  email: 'یک ایمیل معتبر وارد کنید.',
+  password: 'رمز عبور باید بین ۸ تا ۷۲ نویسه باشد.',
+};
+
+function localizeApiError(error) {
+  if (!(error instanceof ApiError)) {
+    return {
+      fieldErrors: {},
+      message: 'خطایی پیش آمد. لطفاً دوباره تلاش کنید.',
+    };
+  }
+
+  if (error.code === 'email_in_use') {
+    return {
+      fieldErrors: { email: 'قبلاً حسابی با این ایمیل ساخته شده است.' },
+      message: '',
+    };
+  }
+
+  if (error.code === 'invalid_credentials') {
+    return {
+      fieldErrors: {},
+      message: 'ایمیل یا رمز عبور صحیح نیست.',
+    };
+  }
+
+  if (error.code === 'validation_failed') {
+    return {
+      fieldErrors: Object.fromEntries(
+        Object.keys(error.fieldErrors).map((field) => [
+          field,
+          serverFieldMessages[field] ?? 'مقدار این بخش معتبر نیست.',
+        ]),
+      ),
+      message: '',
+    };
+  }
+
+  if (error.code === 'network_error') {
+    return {
+      fieldErrors: {},
+      message: 'ارتباط با سرور برقرار نشد. اتصال خود را بررسی و دوباره تلاش کنید.',
+    };
+  }
+
+  return {
+    fieldErrors: {},
+    message: 'انجام درخواست ممکن نشد. لطفاً چند لحظه‌ی دیگر دوباره تلاش کنید.',
+  };
+}
 
 const pageContent = {
   login: {
@@ -167,25 +236,30 @@ function VisualPanel() {
   );
 }
 
-function AuthPage({ mode }) {
+function AuthPage({ mode, onAuthenticated }) {
   const isSignup = mode === 'signup';
   const content = pageContent[mode];
+  const location = useLocation();
+  const navigate = useNavigate();
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [errors, setErrors] = useState({});
-  const [notice, setNotice] = useState('');
+  const [feedback, setFeedback] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   function clearFeedback(event) {
     const fieldName = event.target.name;
 
-    setNotice('');
+    setFeedback(null);
     if (fieldName && errors[fieldName]) {
       setErrors((current) => ({ ...current, [fieldName]: '' }));
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+
+    if (submitting) return;
 
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
@@ -195,9 +269,11 @@ function AuthPage({ mode }) {
       nextErrors.fullName = 'لطفاً نام و نام خانوادگی خود را وارد کنید.';
     }
 
-    if (!values.email) {
+    const normalizedEmail = values.email?.trim();
+
+    if (!normalizedEmail) {
       nextErrors.email = 'وارد کردن ایمیل الزامی است.';
-    } else if (!EMAIL_PATTERN.test(values.email)) {
+    } else if (!EMAIL_PATTERN.test(normalizedEmail)) {
       nextErrors.email = 'یک ایمیل معتبر وارد کنید.';
     }
 
@@ -216,7 +292,7 @@ function AuthPage({ mode }) {
     }
 
     setErrors(nextErrors);
-    setNotice('');
+    setFeedback(null);
 
     const firstInvalidField = Object.keys(nextErrors)[0];
     if (firstInvalidField) {
@@ -224,11 +300,44 @@ function AuthPage({ mode }) {
       return;
     }
 
-    setNotice(
-      isSignup
-        ? 'اطلاعات شما معتبر است و برای ساخت حساب آماده شد.'
-        : 'اطلاعات ورود معتبر است و برای ارسال آماده شد.',
-    );
+    setSubmitting(true);
+
+    try {
+      const authResponse = isSignup
+        ? await signup({
+            fullName: values.fullName.trim(),
+            email: normalizedEmail,
+            password: values.password,
+          })
+        : await login({
+            email: normalizedEmail,
+            password: values.password,
+          });
+
+      onAuthenticated(authResponse, {
+        persistent: !isSignup && values.remember === 'yes',
+      });
+
+      const requestedLocation = location.state?.from;
+      const destination = requestedLocation?.pathname
+        ? `${requestedLocation.pathname}${requestedLocation.search ?? ''}${requestedLocation.hash ?? ''}`
+        : '/app';
+      navigate(destination, { replace: true });
+    } catch (error) {
+      const localizedError = localizeApiError(error);
+      setErrors(localizedError.fieldErrors);
+
+      if (localizedError.message) {
+        setFeedback({ type: 'error', message: localizedError.message });
+      }
+
+      const firstInvalidField = Object.keys(localizedError.fieldErrors)[0];
+      if (firstInvalidField) {
+        form.elements[firstInvalidField]?.focus();
+      }
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -265,6 +374,7 @@ function AuthPage({ mode }) {
                       name="fullName"
                       type="text"
                       autoComplete="name"
+                      maxLength={100}
                       placeholder="برای نمونه: سارا احمدی"
                       aria-invalid={Boolean(errors.fullName)}
                       aria-describedby={errors.fullName ? 'fullName-error' : undefined}
@@ -289,6 +399,7 @@ function AuthPage({ mode }) {
                     type="email"
                     inputMode="email"
                     autoComplete="email"
+                    maxLength={320}
                     placeholder="name@example.com"
                     dir="ltr"
                     aria-invalid={Boolean(errors.email)}
@@ -310,7 +421,10 @@ function AuthPage({ mode }) {
                       type="button"
                       onClick={() => {
                         setErrors({});
-                        setNotice('بازیابی رمز عبور در مرحله‌ی بعد فعال می‌شود.');
+                        setFeedback({
+                          type: 'info',
+                          message: 'بازیابی رمز عبور هنوز فعال نشده است.',
+                        });
                       }}
                     >
                       رمز عبور را فراموش کرده‌اید؟
@@ -326,6 +440,7 @@ function AuthPage({ mode }) {
                     name="password"
                     type={passwordVisible ? 'text' : 'password'}
                     autoComplete={isSignup ? 'new-password' : 'current-password'}
+                    maxLength={72}
                     placeholder={isSignup ? 'حداقل ۸ نویسه' : 'رمز عبور شما'}
                     dir="ltr"
                     aria-invalid={Boolean(errors.password)}
@@ -359,6 +474,7 @@ function AuthPage({ mode }) {
                       name="confirmPassword"
                       type={confirmVisible ? 'text' : 'password'}
                       autoComplete="new-password"
+                      maxLength={72}
                       placeholder="رمز عبور را دوباره وارد کنید"
                       dir="ltr"
                       aria-invalid={Boolean(errors.confirmPassword)}
@@ -381,7 +497,13 @@ function AuthPage({ mode }) {
               {isSignup ? (
                 <div className="terms-field">
                   <label className="check-label">
-                    <input name="terms" type="checkbox" value="accepted" />
+                    <input
+                      name="terms"
+                      type="checkbox"
+                      value="accepted"
+                      aria-invalid={Boolean(errors.terms)}
+                      aria-describedby={errors.terms ? 'terms-error' : undefined}
+                    />
                     <span className="custom-check" aria-hidden="true">✓</span>
                     <span>قوانین استفاده و حریم خصوصی را می‌پذیرم.</span>
                   </label>
@@ -395,16 +517,30 @@ function AuthPage({ mode }) {
                 </label>
               )}
 
-              {notice && (
-                <div className="form-notice" role="status">
-                  <span>✓</span>
-                  {notice}
+              {feedback && (
+                <div
+                  className={`form-notice ${feedback.type === 'error' ? 'form-notice-error' : ''}`}
+                  role={feedback.type === 'error' ? 'alert' : 'status'}
+                >
+                  <span>{feedback.type === 'error' ? '!' : '✓'}</span>
+                  {feedback.message}
                 </div>
               )}
 
-              <button className="submit-button" type="submit">
-                <span>{content.submit}</span>
-                <ArrowIcon />
+              <button
+                className="submit-button"
+                type="submit"
+                disabled={submitting}
+                aria-busy={submitting}
+              >
+                <span>
+                  {submitting
+                    ? isSignup
+                      ? 'در حال ساخت حساب…'
+                      : 'در حال ورود…'
+                    : content.submit}
+                </span>
+                {submitting ? <i className="button-spinner" aria-hidden="true" /> : <ArrowIcon />}
               </button>
             </form>
 
@@ -423,12 +559,201 @@ function AuthPage({ mode }) {
   );
 }
 
+function SessionScreen({ error, onRetry, onUseAnotherAccount }) {
+  return (
+    <div className="session-page" dir="rtl">
+      <div className="session-card" role={error ? 'alert' : 'status'}>
+        <span className="session-logo">
+          <LogoMark />
+        </span>
+        {error ? (
+          <>
+            <h1>اتصال به حساب ممکن نشد</h1>
+            <p>در حال حاضر نمی‌توانیم نشست شما را بررسی کنیم. لطفاً دوباره تلاش کنید.</p>
+            <div className="session-actions">
+              <button className="submit-button" type="button" onClick={onRetry}>
+                تلاش دوباره
+              </button>
+              <button className="secondary-button" type="button" onClick={onUseAnotherAccount}>
+                ورود با حساب دیگر
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <i className="session-spinner" aria-hidden="true" />
+            <h1>در حال بررسی حساب شما</h1>
+            <p>چند لحظه صبر کنید…</p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AccountPage({ user, onSignOut }) {
+  const displayName = user.fullName?.trim() || 'دوست دی‌میت';
+  const joinedAt = user.createdAt
+    ? new Intl.DateTimeFormat('fa-IR', { dateStyle: 'long' }).format(new Date(user.createdAt))
+    : '—';
+
+  return (
+    <div className="account-page" dir="rtl">
+      <header className="account-header">
+        <div className="account-brand">
+          <span className="brand-mark">
+            <LogoMark />
+          </span>
+          <span className="brand-name">دی‌میت</span>
+        </div>
+        <button className="secondary-button" type="button" onClick={onSignOut}>
+          خروج از حساب
+        </button>
+      </header>
+
+      <main className="account-card">
+        <span className="account-status">
+          <i aria-hidden="true">✓</i>
+          ورود موفق
+        </span>
+        <h1>خوش آمدید، {displayName}</h1>
+        <p>حساب شما آماده است و حالا می‌توانید برنامه‌ریزی روزانه را شروع کنید.</p>
+
+        <dl className="account-details">
+          <div>
+            <dt>نام و نام خانوادگی</dt>
+            <dd>{displayName}</dd>
+          </div>
+          <div>
+            <dt>ایمیل</dt>
+            <dd dir="ltr">{user.email}</dd>
+          </div>
+          <div>
+            <dt>تاریخ عضویت</dt>
+            <dd>{joinedAt}</dd>
+          </div>
+        </dl>
+      </main>
+    </div>
+  );
+}
+
+function RequireAuth({ authenticated, children }) {
+  const location = useLocation();
+
+  if (!authenticated) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  return children;
+}
+
+function GuestOnly({ authenticated, children }) {
+  if (authenticated) {
+    return <Navigate to="/app" replace />;
+  }
+
+  return children;
+}
+
 export default function App() {
+  const [storedAuth] = useState(() => readStoredAuth());
+  const [restoreAttempt, setRestoreAttempt] = useState(0);
+  const [authState, setAuthState] = useState(() =>
+    storedAuth
+      ? { status: 'loading', user: null, token: storedAuth.token }
+      : { status: 'anonymous', user: null, token: null },
+  );
+
+  useEffect(() => {
+    if (!storedAuth) return undefined;
+
+    const controller = new AbortController();
+    let cancelled = false;
+    setAuthState({ status: 'loading', user: null, token: storedAuth.token });
+
+    getCurrentUser(storedAuth.token, { signal: controller.signal })
+      .then((user) => {
+        if (!cancelled) {
+          setAuthState({ status: 'authenticated', user, token: storedAuth.token });
+        }
+      })
+      .catch((error) => {
+        if (cancelled || error?.name === 'AbortError') return;
+
+        if (error instanceof ApiError && error.status === 401) {
+          clearStoredAuth();
+          setAuthState({ status: 'anonymous', user: null, token: null });
+          return;
+        }
+
+        setAuthState({ status: 'error', user: null, token: storedAuth.token });
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [restoreAttempt, storedAuth]);
+
+  function handleAuthenticated(authResponse, { persistent }) {
+    storeAccessToken(authResponse.accessToken, persistent);
+    setAuthState({
+      status: 'authenticated',
+      user: authResponse.user,
+      token: authResponse.accessToken,
+    });
+  }
+
+  function handleSignOut() {
+    clearStoredAuth();
+    setAuthState({ status: 'anonymous', user: null, token: null });
+  }
+
+  if (authState.status === 'loading') {
+    return <SessionScreen />;
+  }
+
+  if (authState.status === 'error') {
+    return (
+      <SessionScreen
+        error
+        onRetry={() => setRestoreAttempt((attempt) => attempt + 1)}
+        onUseAnotherAccount={handleSignOut}
+      />
+    );
+  }
+
+  const authenticated = authState.status === 'authenticated';
+
   return (
     <Routes>
-      <Route path="/login" element={<AuthPage key="login" mode="login" />} />
-      <Route path="/signup" element={<AuthPage key="signup" mode="signup" />} />
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route
+        path="/login"
+        element={(
+          <GuestOnly authenticated={authenticated}>
+            <AuthPage key="login" mode="login" onAuthenticated={handleAuthenticated} />
+          </GuestOnly>
+        )}
+      />
+      <Route
+        path="/signup"
+        element={(
+          <GuestOnly authenticated={authenticated}>
+            <AuthPage key="signup" mode="signup" onAuthenticated={handleAuthenticated} />
+          </GuestOnly>
+        )}
+      />
+      <Route
+        path="/app"
+        element={(
+          <RequireAuth authenticated={authenticated}>
+            <AccountPage user={authState.user} onSignOut={handleSignOut} />
+          </RequireAuth>
+        )}
+      />
+      <Route path="/" element={<Navigate to={authenticated ? '/app' : '/login'} replace />} />
+      <Route path="*" element={<Navigate to={authenticated ? '/app' : '/login'} replace />} />
     </Routes>
   );
 }

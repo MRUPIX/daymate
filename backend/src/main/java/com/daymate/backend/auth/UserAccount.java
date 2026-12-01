@@ -32,6 +32,12 @@ public class UserAccount {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+
+    @Column(name = "password_changed_at", nullable = false)
+    private Instant passwordChangedAt;
+
     protected UserAccount() {
     }
 
@@ -49,6 +55,9 @@ public class UserAccount {
         }
         createdAt = now;
         updatedAt = now;
+        if (passwordChangedAt == null) {
+            passwordChangedAt = now;
+        }
     }
 
     @PreUpdate
@@ -74,5 +83,28 @@ public class UserAccount {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
+    }
+
+    public Instant getEmailVerifiedAt() {
+        return emailVerifiedAt;
+    }
+
+    public Instant getPasswordChangedAt() {
+        return passwordChangedAt;
+    }
+
+    void verifyEmail(Instant verifiedAt) {
+        if (emailVerifiedAt == null) {
+            emailVerifiedAt = verifiedAt;
+        }
+    }
+
+    void changePassword(String newPasswordHash, Instant changedAt) {
+        passwordHash = newPasswordHash;
+        passwordChangedAt = changedAt;
     }
 }
