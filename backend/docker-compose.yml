@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: daymate-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: daymate
+      POSTGRES_USER: daymate
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-daymate_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - daymate-data:/var/lib/postgresql/data
+
+volumes:
+  daymate-data:
