@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/daymate
+    username: daymate
+    password: ${DB_PASSWORD:daymate_dev_123}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
