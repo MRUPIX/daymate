@@ -21,12 +21,11 @@ public class DatabaseConfiguration {
     HikariDataSource dataSource(Environment environment) {
         String databaseUrl = firstNonBlank(
                 environment.getProperty("spring.datasource.url"),
-                environment.getProperty("DATABASE_URL_POOLED"),
                 environment.getProperty("DATABASE_URL"));
 
         if (databaseUrl == null) {
             throw new IllegalStateException(
-                    "Database configuration is missing. Set DATABASE_URL_POOLED or DATABASE_URL.");
+                    "Database configuration is missing. Configure spring.datasource.url or DATABASE_URL.");
         }
 
         ConnectionDetails connection = connectionDetails(
@@ -90,7 +89,7 @@ public class DatabaseConfiguration {
 
         String query = uri.getRawQuery();
         if (query != null && !query.isBlank()) {
-            jdbcUrl.append('?').append(query.replace("channel_binding=", "channelBinding="));
+            jdbcUrl.append('?').append(query);
         }
 
         return new ConnectionDetails(jdbcUrl.toString(), username, password);

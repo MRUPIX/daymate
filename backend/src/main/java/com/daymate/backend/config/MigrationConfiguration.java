@@ -13,12 +13,11 @@ public class MigrationConfiguration {
         String databaseUrl = DatabaseConfiguration.firstNonBlank(
                 environment.getProperty("spring.flyway.url"),
                 environment.getProperty("spring.datasource.url"),
-                environment.getProperty("DATABASE_URL_UNPOOLED"),
                 environment.getProperty("DATABASE_URL"));
 
         if (databaseUrl == null) {
             throw new IllegalStateException(
-                    "Migration database configuration is missing. Set DATABASE_URL or DATABASE_URL_UNPOOLED.");
+                    "Migration database configuration is missing. Configure spring.datasource.url or DATABASE_URL.");
         }
 
         DatabaseConfiguration.ConnectionDetails connection = DatabaseConfiguration.connectionDetails(
