@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -17,7 +16,6 @@ public class DatabaseConfiguration {
 
     @Bean(destroyMethod = "close")
     @Primary
-    @DependsOn("flyway")
     HikariDataSource dataSource(Environment environment) {
         String databaseUrl = firstNonBlank(
                 environment.getProperty("spring.datasource.url"),
@@ -39,12 +37,19 @@ public class DatabaseConfiguration {
 
         config.setPoolName("daymate-database-pool");
         config.setMaximumPoolSize(5);
-        config.setMinimumIdle(0);
+        config.setMinimumIdle(1);
         config.setConnectionTimeout(10_000);
         config.setValidationTimeout(5_000);
         config.setIdleTimeout(60_000);
 
-        return new HikariDataSource(config);
+        HikariDataSource dataSource = new HikariDataSource(config);
+        try {
+            MigrationConfiguration.migrate(dataSource);
+        } catch (RuntimeException exception) {
+            dataSource.close();
+            throw exception;
+        }
+        return dataSource;
     }
 
     static ConnectionDetails connectionDetails(String databaseUrl, String defaultUsername, String defaultPassword) {
