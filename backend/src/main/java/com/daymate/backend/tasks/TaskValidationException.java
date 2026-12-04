@@ -1,17 +1,10 @@
 package com.daymate.backend.tasks;
 
-import java.util.Map;
+import com.daymate.backend.common.ApiValidationException;
 
-public class TaskValidationException extends RuntimeException {
-
-    private final Map<String, String> fieldErrors;
+public class TaskValidationException extends ApiValidationException {
 
     public TaskValidationException(String field, String message) {
-        super("Request validation failed.");
-        this.fieldErrors = Map.of(field, message);
-    }
-
-    public Map<String, String> getFieldErrors() {
-        return fieldErrors;
+        super(field, message);
     }
 }
