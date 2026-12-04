@@ -347,9 +347,20 @@ public class TaskAnalyticsService {
     }
 
     public enum StatisticsPeriod {
-        WEEK,
-        MONTH,
-        YEAR;
+        WEEK("week"),
+        MONTH("month"),
+        YEAR("year");
+
+        private final String apiValue;
+
+        StatisticsPeriod(String apiValue) {
+            this.apiValue = apiValue;
+        }
+
+        @com.fasterxml.jackson.annotation.JsonValue
+        public String getApiValue() {
+            return apiValue;
+        }
 
         static StatisticsPeriod fromParam(String raw) {
             if (raw == null || raw.isBlank()) {

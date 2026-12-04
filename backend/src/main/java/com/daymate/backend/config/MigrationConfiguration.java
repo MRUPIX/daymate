@@ -1,34 +1,28 @@
 package com.daymate.backend.config;
 
+import javax.sql.DataSource;
+
 import org.flywaydb.core.Flyway;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.env.Environment;
 
 @Configuration
 public class MigrationConfiguration {
 
-    @Bean(initMethod = "migrate")
-    Flyway flyway(Environment environment) {
-        String databaseUrl = DatabaseConfiguration.firstNonBlank(
-                environment.getProperty("spring.flyway.url"),
-                environment.getProperty("spring.datasource.url"),
-                environment.getProperty("DATABASE_URL"));
+    static Flyway migrate(DataSource dataSource) {
+        Flyway flyway = Flyway.configure()
+                .dataSource(dataSource)
+                .locations("classpath:db/migration")
+                .cleanDisabled(true)
+                .load();
+        flyway.migrate();
+        return flyway;
+    }
 
-        if (databaseUrl == null) {
-            throw new IllegalStateException(
-                    "Migration database configuration is missing. Configure spring.datasource.url or DATABASE_URL.");
-        }
-
-        DatabaseConfiguration.ConnectionDetails connection = DatabaseConfiguration.connectionDetails(
-                databaseUrl,
-                environment.getProperty("spring.flyway.user",
-                        environment.getProperty("spring.datasource.username", "sa")),
-                environment.getProperty("spring.flyway.password",
-                        environment.getProperty("spring.datasource.password", "")));
-
+    @Bean
+    Flyway flyway(DataSource dataSource) {
         return Flyway.configure()
-                .dataSource(connection.jdbcUrl(), connection.username(), connection.password())
+                .dataSource(dataSource)
                 .locations("classpath:db/migration")
                 .cleanDisabled(true)
                 .load();
