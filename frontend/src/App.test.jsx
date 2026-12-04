@@ -1,23 +1,47 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { StrictMode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.jsx';
+
+const session = {
+  accessToken: 'access-token',
+  user: { username: 'sara_ahmadi', fullName: 'Sara_Ahmadi', email: 'sara@example.com' },
+};
 
 function renderAt(path) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
+    <StrictMode>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </StrictMode>,
   );
 }
 
+async function fillSignup(user) {
+  await user.type(await screen.findByLabelText(/^نام کاربری/), ' Sara_Ahmadi ');
+  await user.type(screen.getByLabelText(/^ایمیل/), 'sara@example.com');
+  await user.type(screen.getByLabelText(/^رمز عبور/), 'secure-password');
+  await user.click(screen.getByRole('checkbox', { name: /قوانین استفاده/ }));
+}
+
 describe('Persian authentication pages', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(Response.json(
+      { code: 'invalid_or_expired_token' }, { status: 401 },
+    )));
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
   it('renders the login page in Persian and switches to signup', async () => {
     const user = userEvent.setup();
     renderAt('/login');
 
-    expect(screen.getByRole('heading', { name: 'خوش آمدید' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'خوش آمدید' })).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledTimes(1);
     expect(screen.getByLabelText(/^ایمیل یا نام کاربری/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^رمز عبور/)).toBeInTheDocument();
 
@@ -33,7 +57,7 @@ describe('Persian authentication pages', () => {
     const user = userEvent.setup();
     renderAt('/signup');
 
-    await user.click(screen.getByRole('button', { name: 'ساخت حساب کاربری' }));
+    await user.click(await screen.findByRole('button', { name: 'ساخت حساب کاربری' }));
 
     expect(screen.getByText('وارد کردن نام کاربری الزامی است.')).toBeInTheDocument();
     expect(screen.getByText('وارد کردن ایمیل الزامی است.')).toBeInTheDocument();
@@ -41,21 +65,96 @@ describe('Persian authentication pages', () => {
     expect(
       screen.getByText('برای ادامه، قوانین استفاده و حریم خصوصی را بپذیرید.'),
     ).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends username, email, and password on signup and opens the dashboard', async () => {
+    const user = userEvent.setup();
+    fetch.mockResolvedValueOnce(Response.json(session, { status: 201 }));
+    renderAt('/signup');
+
+    await fillSignup(user);
+    await user.click(screen.getByRole('button', { name: 'ساخت حساب کاربری' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: /Sara_Ahmadi/ })).toBeInTheDocument();
+    expect(fetch).toHaveBeenLastCalledWith('/api/auth/signup', expect.objectContaining({
+      method: 'POST',
+      credentials: 'include',
+      body: JSON.stringify({ username: 'Sara_Ahmadi', email: 'sara@example.com', password: 'secure-password' }),
+    }));
   });
 
   it.each(['sara@example.com', 'sara_ahmadi'])(
-    'accepts login with the email or username identifier %s',
+    'sends the login identifier %s and opens the dashboard',
     async (identifier) => {
       const user = userEvent.setup();
+      fetch.mockResolvedValueOnce(Response.json(session));
       renderAt('/login');
 
-      await user.type(screen.getByLabelText(/^ایمیل یا نام کاربری/), identifier);
+      await user.type(await screen.findByLabelText(/^ایمیل یا نام کاربری/), identifier);
       await user.type(screen.getByLabelText(/^رمز عبور/), 'secure-password');
+      await user.click(screen.getByRole('checkbox', { name: 'مرا به خاطر بسپار' }));
       await user.click(screen.getByRole('button', { name: 'ورود به دی‌میت' }));
 
-      expect(screen.getByRole('status')).toHaveTextContent(
-        'اطلاعات ورود معتبر است و برای ارسال آماده شد.',
-      );
+      expect(await screen.findByRole('heading', { level: 1, name: /Sara_Ahmadi/ })).toBeInTheDocument();
+      expect(fetch).toHaveBeenLastCalledWith('/api/auth/login', expect.objectContaining({
+        method: 'POST',
+        credentials: 'include',
+        body: JSON.stringify({ identifier, password: 'secure-password', rememberMe: true }),
+      }));
     },
   );
+
+  it.each([
+    ['username_in_use', 'این نام کاربری قبلاً ثبت شده است.', /^نام کاربری/],
+    ['email_in_use', 'این ایمیل قبلاً ثبت شده است.', /^ایمیل/],
+  ])('shows server error %s on the correct signup field', async (code, message, label) => {
+    const user = userEvent.setup();
+    fetch.mockResolvedValueOnce(Response.json({ code }, { status: 409 }));
+    renderAt('/signup');
+
+    await fillSignup(user);
+    await user.click(screen.getByRole('button', { name: 'ساخت حساب کاربری' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByLabelText(label)).toHaveFocus();
+  });
+
+  it('keeps the user on the login form when the server rejects credentials', async () => {
+    const user = userEvent.setup();
+    fetch.mockResolvedValueOnce(Response.json({ code: 'invalid_credentials' }, { status: 401 }));
+    renderAt('/login');
+
+    await user.type(await screen.findByLabelText(/^ایمیل یا نام کاربری/), 'sara_ahmadi');
+    await user.type(screen.getByLabelText(/^رمز عبور/), 'wrong-password');
+    await user.click(screen.getByRole('button', { name: 'ورود به دی‌میت' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('ایمیل، نام کاربری یا رمز عبور نادرست است.');
+    expect(screen.getByRole('heading', { name: 'خوش آمدید' })).toBeInTheDocument();
+  });
+
+  it('redirects an unauthenticated visitor away from the dashboard', async () => {
+    renderAt('/dashboard');
+
+    expect(await screen.findByRole('heading', { name: 'خوش آمدید' })).toBeInTheDocument();
+  });
+
+  it('restores a session on reload and revokes it on logout', async () => {
+    const user = userEvent.setup();
+    fetch.mockReset()
+      .mockResolvedValueOnce(Response.json(session))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    renderAt('/dashboard');
+
+    expect(await screen.findByRole('heading', { level: 1, name: /Sara_Ahmadi/ })).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith('/api/auth/refresh', expect.objectContaining({
+      method: 'POST', credentials: 'include',
+    }));
+    await user.click(screen.getByRole('button', { name: 'خروج' }));
+
+    expect(await screen.findByRole('heading', { name: 'خوش آمدید' })).toBeInTheDocument();
+    expect(fetch).toHaveBeenLastCalledWith('/api/auth/logout', expect.objectContaining({
+      method: 'POST', headers: expect.objectContaining({ Authorization: 'Bearer access-token' }),
+    }));
+  });
 });
