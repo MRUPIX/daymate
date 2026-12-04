@@ -201,7 +201,7 @@ public class TaskService {
         };
     }
 
-    private boolean matchesSearch(Task task, String query) {
+    static boolean matchesSearch(Task task, String query) {
         if (query == null) {
             return true;
         }
@@ -213,7 +213,7 @@ public class TaskService {
                 && task.getDescription().toLowerCase(Locale.ROOT).contains(query);
     }
 
-    private String normalizeSearch(String search) {
+    static String normalizeSearch(String search) {
         if (search == null || search.isBlank()) {
             return null;
         }

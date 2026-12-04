@@ -32,9 +32,44 @@ import com.daymate.backend.auth.InvalidCredentialsException;
 public class TaskController {
 
     private final TaskService taskService;
+    private final TaskAnalyticsService analyticsService;
 
-    public TaskController(TaskService taskService) {
+    public TaskController(TaskService taskService, TaskAnalyticsService analyticsService) {
         this.taskService = taskService;
+        this.analyticsService = analyticsService;
+    }
+
+    @GetMapping("/summary")
+    TaskAnalyticsService.SummaryResponse summary(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return analyticsService.getSummary(parseUserId(jwt), date);
+    }
+
+    @GetMapping("/calendar")
+    TaskAnalyticsService.CalendarResponse calendar(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String search) {
+        return analyticsService.getCalendar(
+                parseUserId(jwt),
+                from,
+                to,
+                parseOptionalCategory(category),
+                search);
+    }
+
+    @GetMapping("/statistics")
+    TaskAnalyticsService.StatisticsResponse statistics(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) String period,
+            @RequestParam(required = false) String search) {
+        return analyticsService.getStatistics(
+                parseUserId(jwt),
+                TaskAnalyticsService.StatisticsPeriod.fromParam(period),
+                search);
     }
 
     @GetMapping
