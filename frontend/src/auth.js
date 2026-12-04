@@ -1,7 +1,5 @@
 const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
 
-export const AUTH_TOKEN_STORAGE_KEY = 'daymate.auth.access-token';
-
 export class ApiError extends Error {
   constructor({ code, message, status = 0, fieldErrors = {} }) {
     super(message);
@@ -30,6 +28,7 @@ async function apiRequest(path, { body, method = 'GET', signal, token } = {}) {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: 'include',
       signal,
     });
   } catch (error) {
@@ -102,56 +101,33 @@ export function getCurrentUser(token, options = {}) {
   });
 }
 
-function getBrowserStorage(name) {
-  try {
-    return globalThis[name];
-  } catch {
-    return null;
+let refreshRequest;
+
+export function refreshSession() {
+  // A refresh rotates the cookie. Share the request across concurrent callers.
+  if (!refreshRequest) {
+    refreshRequest = apiRequest('/api/auth/refresh', { method: 'POST' })
+      .then(assertAuthResponse)
+      .finally(() => { refreshRequest = undefined; });
   }
+  return refreshRequest;
 }
 
-function safelyRead(storage) {
-  try {
-    return storage?.getItem(AUTH_TOKEN_STORAGE_KEY)?.trim() || null;
-  } catch {
-    return null;
-  }
-}
-
-function safelyRemove(storage) {
-  try {
-    storage?.removeItem(AUTH_TOKEN_STORAGE_KEY);
-  } catch {
-    // Authentication still works in memory when browser storage is unavailable.
-  }
-}
-
-export function readStoredAuth() {
-  const persistentToken = safelyRead(getBrowserStorage('localStorage'));
-  if (persistentToken) {
-    return { token: persistentToken, persistent: true };
-  }
-
-  const sessionToken = safelyRead(getBrowserStorage('sessionStorage'));
-  if (sessionToken) {
-    return { token: sessionToken, persistent: false };
-  }
-
-  return null;
-}
-
-export function storeAccessToken(token, persistent) {
-  clearStoredAuth();
+export async function logout(token) {
+  const revokeSession = (accessToken) => apiRequest('/api/auth/logout', {
+    method: 'POST',
+    token: accessToken,
+  });
 
   try {
-    const storage = getBrowserStorage(persistent ? 'localStorage' : 'sessionStorage');
-    storage?.setItem(AUTH_TOKEN_STORAGE_KEY, token);
-  } catch {
-    // Keep the active session in React state if storage is blocked by the browser.
-  }
-}
+    await revokeSession(token);
+  } catch (error) {
+    if (error.status !== 401) throw error;
 
-export function clearStoredAuth() {
-  safelyRemove(getBrowserStorage('localStorage'));
-  safelyRemove(getBrowserStorage('sessionStorage'));
+    const session = await refreshSession().catch((refreshError) => {
+      if (refreshError.status !== 401) throw refreshError;
+      return null;
+    });
+    if (session) await revokeSession(session.accessToken);
+  }
 }

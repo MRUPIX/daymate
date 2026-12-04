@@ -5,7 +5,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     private static final int BCRYPT_MAX_PASSWORD_BYTES = 72;
+    private static final Pattern USERNAME_PATTERN = Pattern.compile("[\\p{L}\\p{M}\\p{N}_.-]+");
 
     private final UserAccountRepository userRepository;
     private final AuthActionTokenRepository actionTokenRepository;
@@ -56,34 +59,58 @@ public class AuthService {
     }
 
     @Transactional
-    AuthResult signup(String fullName, String email, String password, boolean rememberMe) {
-        String normalizedName = normalizeFullName(fullName);
+    AuthResult signup(String username, String email, String password, boolean rememberMe) {
+        String displayName = username.trim();
+        String normalizedUsername = normalizeUsername(displayName);
         String normalizedEmail = normalizeEmail(email);
         validatePassword(password);
 
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new EmailAlreadyInUseException();
         }
+        if (userRepository.existsByUsername(normalizedUsername)) {
+            throw new UsernameAlreadyInUseException();
+        }
 
         UserAccount user = new UserAccount(
-                normalizedName,
+                displayName,
+                normalizedUsername,
                 normalizedEmail,
                 passwordEncoder.encode(password));
 
         try {
             user = userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException exception) {
-            throw new EmailAlreadyInUseException();
+            if (exception.getCause() instanceof ConstraintViolationException violation
+                    && "23505".equals(violation.getSQLState())) {
+                String constraint = violation.getConstraintName();
+                if (constraint != null && constraint.toLowerCase(Locale.ROOT).contains("uk_app_users_username")) {
+                    throw new UsernameAlreadyInUseException();
+                }
+                throw new EmailAlreadyInUseException();
+            }
+            throw exception;
         }
 
         issueActionToken(user, AuthActionToken.Purpose.EMAIL_VERIFICATION);
         return authenticate(user, rememberMe);
     }
 
+    @Transactional(readOnly = true)
+    String resolveLoginEmail(String identifier) {
+        String normalized = normalizeEmail(identifier);
+        if (normalized.contains("@")) {
+            return normalized;
+        }
+        return userRepository.findByUsername(normalized).map(UserAccount::getEmail).orElse(null);
+    }
+
     @Transactional
     AuthResult login(String email, String password, boolean rememberMe) {
-        String normalizedEmail = normalizeEmail(email);
-        UserAccount user = userRepository.findByEmail(normalizedEmail).orElse(null);
+        if (password.getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_PASSWORD_BYTES) {
+            throw new InvalidCredentialsException();
+        }
+        UserAccount user = email == null ? null : userRepository.findByEmail(email).orElse(null);
 
         if (user == null) {
             passwordEncoder.matches(password, dummyPasswordHash);
@@ -242,12 +269,13 @@ public class AuthService {
         return token;
     }
 
-    private String normalizeFullName(String fullName) {
-        String normalized = fullName == null ? "" : fullName.trim();
-        if (normalized.length() < 2 || normalized.length() > 100) {
+    private String normalizeUsername(String username) {
+        String normalized = username.toLowerCase(Locale.ROOT);
+        if (username.length() < 2 || normalized.length() > 100
+                || !USERNAME_PATTERN.matcher(normalized).matches()) {
             throw new AuthValidationException(
-                    "fullName",
-                    "Full name must be between 2 and 100 characters after trimming.");
+                    "username",
+                    "Username must be 2 to 100 characters and contain only letters, numbers, dots, underscores or hyphens.");
         }
         return normalized;
     }

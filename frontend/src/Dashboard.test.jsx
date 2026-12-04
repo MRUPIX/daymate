@@ -1,20 +1,30 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.jsx';
 
-function renderDashboard(path = '/dashboard') {
-  return render(
+async function renderDashboard(path = '/dashboard') {
+  render(
     <MemoryRouter initialEntries={[path]}>
       <App />
     </MemoryRouter>,
   );
+  await screen.findByRole('button', { name: 'خروج' });
 }
 
 describe('task management dashboard', () => {
-  it('renders the overview, task list, progress, chart, and statistics', () => {
-    renderDashboard();
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => Response.json({
+      accessToken: 'access-token',
+      user: { username: 'sara_ahmadi', fullName: 'سارا احمدی', email: 'sara@example.com' },
+    })));
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('renders the overview, task list, progress, chart, and statistics', async () => {
+    await renderDashboard();
 
     expect(screen.getByRole('heading', { level: 1, name: /سارا/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'امروز در یک نگاه' })).toBeInTheDocument();
@@ -26,7 +36,7 @@ describe('task management dashboard', () => {
 
   it('updates daily progress immediately when a task is completed', async () => {
     const user = userEvent.setup();
-    renderDashboard();
+    await renderDashboard();
 
     const taskCheckbox = screen.getByRole('checkbox', { name: 'انجام کار جلسه با تیم طراحی' });
     await user.click(taskCheckbox);
@@ -38,7 +48,7 @@ describe('task management dashboard', () => {
 
   it('filters tasks by priority and searches the visible list', async () => {
     const user = userEvent.setup();
-    renderDashboard();
+    await renderDashboard();
 
     await user.click(screen.getByRole('button', { name: 'زیاد' }));
 
@@ -57,7 +67,7 @@ describe('task management dashboard', () => {
 
   it('adds a new task through the local modal form', async () => {
     const user = userEvent.setup();
-    renderDashboard();
+    await renderDashboard();
 
     await user.click(screen.getByRole('button', { name: 'کار جدید' }));
 
@@ -74,7 +84,7 @@ describe('task management dashboard', () => {
 
   it('opens the full task page from the sidebar and filters completed work', async () => {
     const user = userEvent.setup();
-    renderDashboard();
+    await renderDashboard();
 
     await user.click(screen.getByRole('link', { name: 'کارهای من' }));
 
@@ -90,7 +100,7 @@ describe('task management dashboard', () => {
 
   it('adds a scheduled task from the full task page', async () => {
     const user = userEvent.setup();
-    renderDashboard('/tasks');
+    await renderDashboard('/tasks');
 
     await user.click(screen.getByRole('button', { name: 'افزودن کار جدید' }));
 
@@ -106,7 +116,7 @@ describe('task management dashboard', () => {
 
   it('opens the Persian calendar from the sidebar and changes months', async () => {
     const user = userEvent.setup();
-    renderDashboard();
+    await renderDashboard();
 
     await user.click(screen.getByRole('link', { name: 'تقویم' }));
 
@@ -123,7 +133,7 @@ describe('task management dashboard', () => {
 
   it('adds a task to the selected calendar day', async () => {
     const user = userEvent.setup();
-    renderDashboard('/calendar');
+    await renderDashboard('/calendar');
 
     await user.click(screen.getByRole('button', { name: 'افزودن کار در این روز' }));
 
@@ -140,7 +150,7 @@ describe('task management dashboard', () => {
 
   it('opens the statistics page and switches reporting periods', async () => {
     const user = userEvent.setup();
-    renderDashboard();
+    await renderDashboard();
 
     await user.click(screen.getByRole('link', { name: 'آمارها' }));
 

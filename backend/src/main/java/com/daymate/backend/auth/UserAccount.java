@@ -20,6 +20,9 @@ public class UserAccount {
     @Column(name = "full_name", nullable = false, length = 100)
     private String fullName;
 
+    @Column(unique = true, length = 100)
+    private String username;
+
     @Column(nullable = false, unique = true, length = 320)
     private String email;
 
@@ -41,8 +44,9 @@ public class UserAccount {
     protected UserAccount() {
     }
 
-    public UserAccount(String fullName, String email, String passwordHash) {
+    public UserAccount(String fullName, String username, String email, String passwordHash) {
         this.fullName = fullName;
+        this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
     }
@@ -71,6 +75,10 @@ public class UserAccount {
 
     public String getFullName() {
         return fullName;
+    }
+
+    public String getUsername() {
+        return username;
     }
 
     public String getEmail() {

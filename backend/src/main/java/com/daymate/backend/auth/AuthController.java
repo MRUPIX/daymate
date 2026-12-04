@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -58,7 +59,7 @@ public class AuthController {
         rateLimiter.consumePublicRequest(
                 "signup", clientAddress(servletRequest), request.email());
         AuthService.AuthResult result = authService.signup(
-                request.fullName(),
+                request.username(),
                 request.email(),
                 request.password(),
                 Boolean.TRUE.equals(request.rememberMe()));
@@ -72,20 +73,23 @@ public class AuthController {
             HttpServletRequest servletRequest,
             HttpServletResponse servletResponse) {
         String clientAddress = clientAddress(servletRequest);
-        rateLimiter.checkLogin(clientAddress, request.email());
+        String email = authService.resolveLoginEmail(request.identifier());
+        // Both ways of signing into an account share the same failure limit.
+        String accountKey = email == null ? request.identifier() : email;
+        rateLimiter.checkLogin(clientAddress, accountKey);
 
         AuthService.AuthResult result;
         try {
             result = authService.login(
-                    request.email(),
+                    email,
                     request.password(),
                     Boolean.TRUE.equals(request.rememberMe()));
         } catch (InvalidCredentialsException exception) {
-            rateLimiter.recordLoginFailure(clientAddress, request.email());
+            rateLimiter.recordLoginFailure(clientAddress, accountKey);
             throw exception;
         }
 
-        rateLimiter.recordLoginSuccess(request.email());
+        rateLimiter.recordLoginSuccess(accountKey);
         setRefreshCookie(servletResponse, result);
         return ResponseEntity.ok(toAuthResponse(result));
     }
@@ -95,8 +99,11 @@ public class AuthController {
             @CookieValue(name = "daymate_refresh", required = false) String defaultCookie,
             HttpServletRequest servletRequest,
             HttpServletResponse servletResponse) {
-        rateLimiter.consumePublicRequest("refresh", clientAddress(servletRequest), null);
         String refreshToken = configuredCookieValue(servletRequest, defaultCookie);
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new InvalidAuthTokenException();
+        }
+        rateLimiter.consumePublicRequest("refresh", clientAddress(servletRequest), null);
         AuthService.AuthResult result = authService.refresh(refreshToken);
         setRefreshCookie(servletResponse, result);
         return ResponseEntity.ok(toAuthResponse(result));
@@ -213,6 +220,7 @@ public class AuthController {
         return new UserResponse(
                 user.getId(),
                 user.getFullName(),
+                user.getUsername(),
                 user.getEmail(),
                 user.getCreatedAt(),
                 user.isEmailVerified());
@@ -264,9 +272,9 @@ public class AuthController {
     }
 
     record SignupRequest(
-            @NotBlank(message = "Full name is required.")
-            @Size(min = 2, max = 100, message = "Full name must be between 2 and 100 characters.")
-            String fullName,
+            @NotBlank(message = "Username is required.")
+            @Size(max = 100, message = "Username is too long.")
+            String username,
 
             @NotBlank(message = "Email is required.")
             @Email(message = "Email must be valid.")
@@ -281,10 +289,10 @@ public class AuthController {
     }
 
     record LoginRequest(
-            @NotBlank(message = "Email is required.")
-            @Email(message = "Email must be valid.")
-            @Size(max = 320, message = "Email is too long.")
-            String email,
+            @JsonAlias("email")
+            @NotBlank(message = "Email or username is required.")
+            @Size(max = 320, message = "Email or username is too long.")
+            String identifier,
 
             @NotBlank(message = "Password is required.")
             @Size(max = 72, message = "Password is too long.")
@@ -342,6 +350,7 @@ public class AuthController {
     record UserResponse(
             UUID id,
             String fullName,
+            String username,
             String email,
             Instant createdAt,
             boolean emailVerified) {

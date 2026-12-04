@@ -1,8 +1,24 @@
-import { useState } from 'react';
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { login, logout, refreshSession, signup } from './auth.js';
 import Dashboard from './Dashboard.jsx';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_PATTERN = /^[\p{L}\p{M}\p{N}_.-]+$/u;
+const usernameValidation = 'نام کاربری باید بین ۲ تا ۱۰۰ نویسه باشد و فقط شامل حرف، عدد، نقطه، زیرخط یا خط تیره باشد.';
+const passwordLimit = 'رمز عبور نباید بیشتر از ۷۲ بایت باشد.';
+const invalidEmail = 'یک ایمیل معتبر وارد کنید.';
+const fieldMessages = {
+  username: usernameValidation,
+  email: invalidEmail,
+  identifier: 'یک ایمیل یا نام کاربری معتبر وارد کنید.',
+  password: 'طول رمز عبور را بررسی کنید.',
+};
+const requestMessages = {
+  invalid_credentials: 'ایمیل، نام کاربری یا رمز عبور نادرست است.',
+  rate_limited: 'تعداد تلاش‌ها زیاد است. کمی بعد دوباره تلاش کنید.',
+  network_error: 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.',
+};
 
 const pageContent = {
   login: {
@@ -168,47 +184,64 @@ function VisualPanel() {
   );
 }
 
-function AuthPage({ mode }) {
+function AuthPage({ mode, onAuthenticated }) {
   const isSignup = mode === 'signup';
   const content = pageContent[mode];
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [errors, setErrors] = useState({});
   const [notice, setNotice] = useState('');
+  const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const pendingRequest = useRef(null);
+
+  useEffect(() => () => pendingRequest.current?.abort(), []);
 
   function clearFeedback(event) {
     const fieldName = event.target.name;
 
     setNotice('');
+    setFormError('');
     if (fieldName && errors[fieldName]) {
       setErrors((current) => ({ ...current, [fieldName]: '' }));
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (pendingRequest.current) return;
 
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
+    const username = values.username?.trim();
+    const email = values.email?.trim();
+    const identifier = values.identifier?.trim();
+    const { password } = values;
     const nextErrors = {};
 
-    if (isSignup && !values.username.trim()) {
+    if (isSignup && !username) {
       nextErrors.username = 'وارد کردن نام کاربری الزامی است.';
+    } else if (isSignup && (username.length < 2 || username.length > 100 || !USERNAME_PATTERN.test(username))) {
+      nextErrors.username = usernameValidation;
     }
 
-    if (!isSignup && !values.identifier.trim()) {
+    if (!isSignup && !identifier) {
       nextErrors.identifier = 'وارد کردن ایمیل یا نام کاربری الزامی است.';
+    } else if (!isSignup && identifier.length > 320) {
+      nextErrors.identifier = fieldMessages.identifier;
     }
 
-    if (isSignup && !values.email) {
+    if (isSignup && !email) {
       nextErrors.email = 'وارد کردن ایمیل الزامی است.';
-    } else if (isSignup && !EMAIL_PATTERN.test(values.email)) {
-      nextErrors.email = 'یک ایمیل معتبر وارد کنید.';
+    } else if (isSignup && (email.length > 320 || !EMAIL_PATTERN.test(email))) {
+      nextErrors.email = invalidEmail;
     }
 
-    if (!values.password) {
+    if (!password?.trim()) {
       nextErrors.password = 'وارد کردن رمز عبور الزامی است.';
-    } else if (isSignup && values.password.length < 8) {
+    } else if (isSignup && password.length < 8) {
       nextErrors.password = 'رمز عبور باید دست‌کم ۸ نویسه داشته باشد.';
+    } else if (new TextEncoder().encode(password).length > 72) {
+      nextErrors.password = passwordLimit;
     }
 
     if (isSignup && values.terms !== 'accepted') {
@@ -217,6 +250,7 @@ function AuthPage({ mode }) {
 
     setErrors(nextErrors);
     setNotice('');
+    setFormError('');
 
     const firstInvalidField = Object.keys(nextErrors)[0];
     if (firstInvalidField) {
@@ -224,11 +258,43 @@ function AuthPage({ mode }) {
       return;
     }
 
-    setNotice(
-      isSignup
-        ? 'اطلاعات شما معتبر است و برای ساخت حساب آماده شد.'
-        : 'اطلاعات ورود معتبر است و برای ارسال آماده شد.',
-    );
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    pendingRequest.current = controller;
+    setSubmitting(true);
+
+    try {
+      const result = isSignup
+        ? await signup({ username, email, password }, options)
+        : await login({ identifier, password, rememberMe: values.remember === 'yes' }, options);
+      if (!controller.signal.aborted) onAuthenticated(result);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+
+      const fieldErrors = {};
+      if (error.code === 'email_in_use') {
+        fieldErrors.email = 'این ایمیل قبلاً ثبت شده است.';
+      } else if (error.code === 'username_in_use') {
+        fieldErrors.username = 'این نام کاربری قبلاً ثبت شده است.';
+      } else if (error.code === 'validation_failed') {
+        for (const field of Object.keys(fieldMessages)) {
+          if (error.fieldErrors[field]) fieldErrors[field] = fieldMessages[field];
+        }
+      }
+
+      const firstError = Object.keys(fieldErrors)[0];
+      if (firstError) {
+        setErrors(fieldErrors);
+        form.elements[firstError]?.focus();
+      } else {
+        setFormError(requestMessages[error.code] ?? 'درخواست انجام نشد. دوباره تلاش کنید.');
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        pendingRequest.current = null;
+        setSubmitting(false);
+      }
+    }
   }
 
   return (
@@ -249,7 +315,7 @@ function AuthPage({ mode }) {
               <p>{content.description}</p>
             </header>
 
-            <form className="auth-form" onSubmit={handleSubmit} onChange={clearFeedback} noValidate>
+            <form className="auth-form" onSubmit={handleSubmit} onChange={clearFeedback} aria-busy={submitting} noValidate>
               {isSignup && (
                 <div className="form-field">
                   <label htmlFor="username">
@@ -336,6 +402,7 @@ function AuthPage({ mode }) {
                       type="button"
                       onClick={() => {
                         setErrors({});
+                        setFormError('');
                         setNotice('بازیابی رمز عبور در مرحله‌ی بعد فعال می‌شود.');
                       }}
                     >
@@ -394,9 +461,16 @@ function AuthPage({ mode }) {
                 </div>
               )}
 
-              <button className="submit-button" type="submit">
-                <span>{content.submit}</span>
-                <ArrowIcon />
+              {formError && (
+                <div className="form-notice form-notice-error" role="alert">
+                  <span aria-hidden="true">!</span>
+                  {formError}
+                </div>
+              )}
+
+              <button className="submit-button" type="submit" disabled={submitting}>
+                <span>{submitting ? 'در حال ارسال…' : content.submit}</span>
+                {submitting ? <span className="button-spinner" aria-hidden="true" /> : <ArrowIcon />}
               </button>
             </form>
 
@@ -416,15 +490,58 @@ function AuthPage({ mode }) {
 }
 
 export default function App() {
+  const [session, setSession] = useState(undefined);
+  const [logoutPending, setLogoutPending] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    refreshSession().then(
+      (result) => { if (active) setSession(result); },
+      () => { if (active) setSession(null); },
+    );
+    return () => { active = false; };
+  }, []);
+
+  async function handleLogout() {
+    setLogoutPending(true);
+    setLogoutError('');
+    try {
+      await logout(session.accessToken);
+      setSession(null);
+    } catch {
+      setLogoutError('خروج از حساب انجام نشد. دوباره تلاش کنید.');
+    } finally {
+      setLogoutPending(false);
+    }
+  }
+
+  if (session === undefined) {
+    return (
+      <main className="session-page" dir="rtl">
+        <div className="session-card" role="status">
+          <span className="session-spinner" aria-hidden="true" />
+          <h1>در حال بررسی ورود…</h1>
+        </div>
+      </main>
+    );
+  }
+
+  const dashboardProps = { user: session?.user, onLogout: handleLogout, logoutPending, logoutError };
+
   return (
     <Routes>
-      <Route path="/login" element={<AuthPage key="login" mode="login" />} />
-      <Route path="/signup" element={<AuthPage key="signup" mode="signup" />} />
-      <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/tasks" element={<Dashboard page="tasks" />} />
-      <Route path="/calendar" element={<Dashboard page="calendar" />} />
-      <Route path="/statistics" element={<Dashboard page="statistics" />} />
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route element={session ? <Navigate to="/dashboard" replace /> : <Outlet />}>
+        <Route path="/login" element={<AuthPage key="login" mode="login" onAuthenticated={setSession} />} />
+        <Route path="/signup" element={<AuthPage key="signup" mode="signup" onAuthenticated={setSession} />} />
+      </Route>
+      <Route element={session ? <Outlet /> : <Navigate to="/login" replace />}>
+        <Route path="/dashboard" element={<Dashboard {...dashboardProps} />} />
+        <Route path="/tasks" element={<Dashboard page="tasks" {...dashboardProps} />} />
+        <Route path="/calendar" element={<Dashboard page="calendar" {...dashboardProps} />} />
+        <Route path="/statistics" element={<Dashboard page="statistics" {...dashboardProps} />} />
+      </Route>
+      <Route path="*" element={<Navigate to={session ? '/dashboard' : '/login'} replace />} />
     </Routes>
   );
 }

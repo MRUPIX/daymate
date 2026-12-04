@@ -517,8 +517,12 @@
 }
 
 .profile-copy strong {
+  max-width: 9rem;
+  overflow: hidden;
   font-size: 0.76rem;
   font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .profile-copy small {
@@ -526,11 +530,12 @@
   font-size: 0.59rem;
 }
 
-.profile-chevron {
-  margin-right: 2px;
-  color: #92a09a;
-  font-family: Tahoma, Arial, sans-serif;
-  font-size: 0.9rem;
+.dashboard-logout {
+  white-space: nowrap;
+}
+
+.dashboard-session-error {
+  margin: 12px clamp(18px, 3vw, 48px) 0;
 }
 
 .dashboard-content {
@@ -571,6 +576,7 @@
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .dashboard-welcome > div > p {
@@ -4481,8 +4487,7 @@
   }
 
   .dashboard-search kbd,
-  .profile-copy,
-  .profile-chevron {
+  .profile-copy {
     display: none;
   }
 

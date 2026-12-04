@@ -552,7 +552,7 @@ function Sidebar({ monthlyRate, activePage }) {
   );
 }
 
-function TopBar({ searchTerm, onSearch, notificationsOpen, onToggleNotifications, searchPlaceholder }) {
+function TopBar({ searchTerm, onSearch, notificationsOpen, onToggleNotifications, searchPlaceholder, displayName, onLogout, logoutPending }) {
   const searchInputRef = useRef(null);
 
   useEffect(() => {
@@ -624,14 +624,16 @@ function TopBar({ searchTerm, onSearch, notificationsOpen, onToggleNotifications
           )}
         </div>
 
-        <div className="dashboard-profile" aria-label="پروفایل سارا احمدی">
-          <span className="profile-avatar">س‌ا</span>
+        <div className="dashboard-profile" aria-label={`پروفایل ${displayName}`}>
+          <span className="profile-avatar" aria-hidden="true">{Array.from(displayName)[0]}</span>
           <span className="profile-copy">
-            <strong>سارا احمدی</strong>
+            <strong><bdi>{displayName}</bdi></strong>
             <small>حساب شخصی</small>
           </span>
-          <span className="profile-chevron">⌄</span>
         </div>
+        <button className="text-button dashboard-logout" type="button" onClick={onLogout} disabled={logoutPending}>
+          {logoutPending ? 'در حال خروج…' : 'خروج'}
+        </button>
       </div>
     </header>
   );
@@ -2211,8 +2213,9 @@ function AddTaskModal({ onClose, onAdd, allTasks = false, calendarDate = null })
   );
 }
 
-export default function Dashboard({ page = 'dashboard' }) {
+export default function Dashboard({ page = 'dashboard', user, onLogout, logoutPending, logoutError }) {
   const now = new Date();
+  const displayName = user.fullName || user.username || user.email;
   const isTasksPage = page === 'tasks';
   const isCalendarPage = page === 'calendar';
   const isStatisticsPage = page === 'statistics';
@@ -2307,6 +2310,9 @@ export default function Dashboard({ page = 'dashboard' }) {
           onSearch={setSearchTerm}
           notificationsOpen={notificationsOpen}
           onToggleNotifications={() => setNotificationsOpen((current) => !current)}
+          displayName={displayName}
+          onLogout={onLogout}
+          logoutPending={logoutPending}
           searchPlaceholder={isCalendarPage
             ? 'جست‌وجو در کارهای تقویم...'
             : isTasksPage
@@ -2315,6 +2321,8 @@ export default function Dashboard({ page = 'dashboard' }) {
                 ? 'فیلتر آمار بر اساس عنوان کار...'
                 : 'جست‌وجو در کارهای امروز...'}
         />
+
+        {logoutError && <div className="form-notice form-notice-error dashboard-session-error" role="alert">{logoutError}</div>}
 
         {isTasksPage ? (
           <MyTasksView
@@ -2357,7 +2365,7 @@ export default function Dashboard({ page = 'dashboard' }) {
               <span className="welcome-overline">
                 <i /> روزتان را آگاهانه بسازید
               </span>
-              <h1>{getGreeting(now.getHours())}، سارا</h1>
+              <h1>{getGreeting(now.getHours())}، <bdi>{displayName}</bdi></h1>
               <p>امروز فرصت خوبی برای پیش‌رفتن است. بیایید از مهم‌ترین کار شروع کنیم.</p>
             </div>
             <time dateTime={now.toISOString().slice(0, 10)}>

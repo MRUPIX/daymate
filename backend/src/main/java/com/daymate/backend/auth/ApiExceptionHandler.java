@@ -54,6 +54,15 @@ public class ApiExceptionHandler {
                 Instant.now()));
     }
 
+    @ExceptionHandler(UsernameAlreadyInUseException.class)
+    ResponseEntity<ApiError> usernameAlreadyInUse(UsernameAlreadyInUseException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiError(
+                "username_in_use",
+                exception.getMessage(),
+                Map.of(),
+                Instant.now()));
+    }
+
     @ExceptionHandler(InvalidCredentialsException.class)
     ResponseEntity<ApiError> invalidCredentials(InvalidCredentialsException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiError(

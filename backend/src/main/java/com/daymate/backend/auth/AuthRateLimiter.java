@@ -39,21 +39,21 @@ public class AuthRateLimiter {
     }
 
     @Transactional(readOnly = true)
-    public void checkLogin(String clientAddress, String email) {
+    public void checkLogin(String clientAddress, String accountKey) {
         assertAllowed(loginScope("ip", clientAddress), loginMaxFailures * 4, loginWindow);
-        assertAllowed(loginScope("account", normalize(email)), loginMaxFailures, loginWindow);
+        assertAllowed(loginScope("account", normalize(accountKey)), loginMaxFailures, loginWindow);
     }
 
     @Transactional
-    public void recordLoginFailure(String clientAddress, String email) {
+    public void recordLoginFailure(String clientAddress, String accountKey) {
         Instant now = Instant.now();
         eventRepository.save(new AuthRateLimitEvent(loginScope("ip", clientAddress), now));
-        eventRepository.save(new AuthRateLimitEvent(loginScope("account", normalize(email)), now));
+        eventRepository.save(new AuthRateLimitEvent(loginScope("account", normalize(accountKey)), now));
     }
 
     @Transactional
-    public void recordLoginSuccess(String email) {
-        eventRepository.deleteByScopeHash(loginScope("account", normalize(email)));
+    public void recordLoginSuccess(String accountKey) {
+        eventRepository.deleteByScopeHash(loginScope("account", normalize(accountKey)));
     }
 
     @Transactional
