@@ -1,17 +1,10 @@
 package com.daymate.backend.auth;
 
-import java.util.Map;
+import com.daymate.backend.common.ApiValidationException;
 
-public class AuthValidationException extends RuntimeException {
-
-    private final Map<String, String> fieldErrors;
+public class AuthValidationException extends ApiValidationException {
 
     public AuthValidationException(String field, String message) {
-        super("Request validation failed.");
-        this.fieldErrors = Map.of(field, message);
-    }
-
-    public Map<String, String> getFieldErrors() {
-        return fieldErrors;
+        super(field, message);
     }
 }

@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.daymate.backend.auth.InvalidCredentialsException;
+import com.daymate.backend.common.JwtSubjectExtractor;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -173,11 +173,7 @@ public class TaskController {
     }
 
     static UUID parseUserId(Jwt jwt) {
-        try {
-            return UUID.fromString(jwt.getSubject());
-        } catch (IllegalArgumentException | NullPointerException exception) {
-            throw new InvalidCredentialsException();
-        }
+        return JwtSubjectExtractor.extractUserId(jwt);
     }
 
     static TaskPriority parseOptionalPriority(String raw) {
