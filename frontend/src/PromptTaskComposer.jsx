@@ -148,7 +148,9 @@ export default function PromptTaskComposer({ accessToken, onSessionRefresh, onTa
         <label className="sr-only" htmlFor="prompt-task-input">متن دستور برای ساخت کار</label>
         <input
           id="prompt-task-input"
+          aria-label="متن دستور برای ساخت کار"
           type="text"
+          maxLength={1000}
           value={prompt}
           onChange={(event) => {
             setPrompt(event.target.value);
