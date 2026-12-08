@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import PromptTaskComposer from './PromptTaskComposer.jsx';
 import {
   createTask,
   deleteTaskById,
@@ -1519,6 +1520,9 @@ function MyTasksView({
   onToggle,
   onDelete,
   onAddTask,
+  onPromptTaskCreated,
+  accessToken,
+  onSessionRefresh,
   searchTerm,
   now,
 }) {
@@ -1564,6 +1568,12 @@ function MyTasksView({
           </button>
         </div>
       </header>
+
+      <PromptTaskComposer
+        accessToken={accessToken}
+        onSessionRefresh={onSessionRefresh}
+        onTaskCreated={onPromptTaskCreated}
+      />
 
       <section className="my-tasks-summary" aria-label="خلاصه‌ی کارها">
         <MyTaskSummaryCard
@@ -2364,6 +2374,16 @@ export default function Dashboard({
     }
   }
 
+  function handlePromptTaskCreated(created) {
+    setTasksError('');
+    setTasks((current) => [...current, created]);
+    setPriorityFilter('all');
+    setMyTaskScope('all');
+    setMyTaskPriorityFilter('all');
+    setCategoryFilter('all');
+    setSearchTerm('');
+  }
+
   return (
     <div className="dashboard-page" dir="rtl">
       <Sidebar monthlyRate={overallCompletion} activePage={page} user={user} />
@@ -2422,6 +2442,9 @@ export default function Dashboard({
             onToggle={toggleTask}
             onDelete={deleteTask}
             onAddTask={() => setAddTaskOpen(true)}
+            onPromptTaskCreated={handlePromptTaskCreated}
+            accessToken={accessToken}
+            onSessionRefresh={onSessionRefresh}
             searchTerm={searchTerm}
             now={now}
           />
@@ -2463,6 +2486,12 @@ export default function Dashboard({
               </div>
             </time>
           </header>
+
+          <PromptTaskComposer
+            accessToken={accessToken}
+            onSessionRefresh={onSessionRefresh}
+            onTaskCreated={handlePromptTaskCreated}
+          />
 
           <section className="summary-section" aria-labelledby="today-overview-title">
             <div className="section-heading-row">

@@ -202,6 +202,40 @@ describe('task management dashboard', () => {
         });
       }
 
+      if (url.startsWith('/api/tasks/parse-prompt') && method === 'POST') {
+        const { prompt } = JSON.parse(init.body);
+        const tomorrowKey = formatLocalDateKey(shiftDays(new Date(), 1));
+        return Response.json({
+          title: prompt.includes('امتحان') ? 'امتحان' : prompt,
+          description: `ثبت‌شده از پرامپت: ${prompt}`,
+          priority: 'high',
+          category: 'work',
+          dueDate: tomorrowKey,
+          dueTime: '04:00',
+          schedule: 'tomorrow',
+          parserSource: 'rules',
+        });
+      }
+
+      if (url.startsWith('/api/tasks/from-prompt') && method === 'POST') {
+        const { prompt } = JSON.parse(init.body);
+        const tomorrowKey = formatLocalDateKey(shiftDays(new Date(), 1));
+        const created = {
+          id: nextTaskId++,
+          title: prompt.includes('امتحان') ? 'امتحان' : prompt,
+          description: `ثبت‌شده از پرامپت: ${prompt}`,
+          priority: 'high',
+          category: 'work',
+          schedule: 'tomorrow',
+          dueDate: tomorrowKey,
+          dueTime: '04:00',
+          completed: false,
+          overdue: false,
+        };
+        storedTasks = [...storedTasks, created];
+        return Response.json(created, { status: 201 });
+      }
+
       if (url.startsWith('/api/tasks/statistics')) {
         const parsed = new URL(url, 'http://localhost');
         const period = parsed.searchParams.get('period') || 'month';
@@ -424,5 +458,31 @@ describe('task management dashboard', () => {
 
     expect(await screen.findByText('جلسه با تیم طراحی')).toBeInTheDocument();
     expect(screen.queryByText('خطا در دریافت اطلاعات از سرور')).not.toBeInTheDocument();
+  });
+
+  it('creates a task directly from a natural language prompt and supports preview edit', async () => {
+    const user = userEvent.setup();
+    await renderDashboard();
+
+    const promptInput = screen.getByLabelText('متن دستور برای ساخت کار');
+    await user.type(promptInput, 'فردا ساعت 4 امتحان دارم');
+    await user.click(screen.getByRole('button', { name: 'ساخت کار با پرامپت' }));
+
+    expect(await screen.findByText(/کار «امتحان» برای/)).toBeInTheDocument();
+    expect(promptInput).toHaveValue('');
+
+    await user.type(promptInput, 'فردا ساعت 4 امتحان ریاضی دارم');
+    await user.click(screen.getByRole('button', { name: 'پیش‌نمایش' }));
+
+    const previewForm = await screen.findByRole('form', { name: 'پیش‌نمایش کار استخراج‌شده' });
+    const titleField = within(previewForm).getByLabelText('عنوان کار');
+    await user.clear(titleField);
+    await user.type(titleField, 'امتحان ریاضی');
+    await user.click(within(previewForm).getByRole('button', { name: 'تایید و ذخیره' }));
+
+    expect(await screen.findByText(/کار «امتحان ریاضی» برای/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'کارهای من' }));
+    expect(screen.getByText('امتحان ریاضی')).toBeInTheDocument();
   });
 });

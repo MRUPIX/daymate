@@ -56,3 +56,23 @@ export function getTaskStatistics(token, { period = 'month', search = '' } = {},
     onSession: options.onSession,
   });
 }
+
+export function parseTaskPrompt(token, prompt, options = {}) {
+  return authorizedRequest('/api/tasks/parse-prompt', {
+    method: 'POST',
+    body: { prompt },
+    token,
+    signal: options.signal,
+    onSession: options.onSession,
+  });
+}
+
+export function createTaskFromPrompt(token, prompt, options = {}) {
+  return authorizedRequest('/api/tasks/from-prompt', {
+    method: 'POST',
+    body: { prompt },
+    token,
+    signal: options.signal,
+    onSession: options.onSession,
+  });
+}
