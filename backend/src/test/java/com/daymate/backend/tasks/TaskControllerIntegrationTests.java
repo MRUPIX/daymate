@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:daymate-tasks;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
+        "spring.datasource.url=jdbc:h2:mem:daymate-tasks;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
         "spring.datasource.username=sa",
         "spring.datasource.password=",
         "app.auth.jwt-secret=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
@@ -280,6 +280,49 @@ class TaskControllerIntegrationTests {
                 .andExpect(jsonPath("$.currentStreak").value(2))
                 .andExpect(jsonPath("$.bestStreak").value(2))
                 .andExpect(jsonPath("$.points", hasSize(7)));
+    }
+
+    @Test
+    void parsesAndCreatesTaskFromNaturalLanguagePrompt() throws Exception {
+        String token = signupAndGetToken("prompt_user", "prompt@example.com");
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+
+        mockMvc.perform(post("/api/tasks/parse-prompt")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "prompt": "فردا ساعت 4 امتحان دارم"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("امتحان"))
+                .andExpect(jsonPath("$.dueDate").value(tomorrow.toString()))
+                .andExpect(jsonPath("$.dueTime").value("04:00"))
+                .andExpect(jsonPath("$.schedule").value("tomorrow"))
+                .andExpect(jsonPath("$.priority").value("high"))
+                .andExpect(jsonPath("$.parserSource").value("rules"));
+
+        mockMvc.perform(post("/api/tasks/from-prompt")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "prompt": "فردا ساعت 4 امتحان دارم"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.title").value("امتحان"))
+                .andExpect(jsonPath("$.dueDate").value(tomorrow.toString()))
+                .andExpect(jsonPath("$.dueTime").value("04:00"))
+                .andExpect(jsonPath("$.schedule").value("tomorrow"))
+                .andExpect(jsonPath("$.priority").value("high"));
+
+        mockMvc.perform(get("/api/tasks")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].title").value("امتحان"));
     }
 
     private long createTask(

@@ -44,4 +44,6 @@ public interface AuthActionTokenRepository extends JpaRepository<AuthActionToken
                 or (token.usedAt is not null and token.usedAt < :cutoff)
             """)
     int deleteExpiredOrUsedBefore(@Param("cutoff") Instant cutoff);
+
+    void deleteAllByUserId(UUID userId);
 }

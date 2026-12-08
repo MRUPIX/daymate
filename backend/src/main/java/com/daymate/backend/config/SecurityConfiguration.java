@@ -54,6 +54,7 @@ public class SecurityConfiguration {
                                 "/api/health/database").permitAll()
                         .requestMatchers("/api/auth/**").authenticated()
                         .requestMatchers("/api/tasks/**").authenticated()
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().hasAuthority("EMAIL_VERIFIED"))
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
@@ -79,10 +80,17 @@ public class SecurityConfiguration {
     JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            List<GrantedAuthority> authorities = new java.util.ArrayList<>();
             if (Boolean.TRUE.equals(jwt.getClaimAsBoolean("email_verified"))) {
-                return List.<GrantedAuthority>of(new SimpleGrantedAuthority("EMAIL_VERIFIED"));
+                authorities.add(new SimpleGrantedAuthority("EMAIL_VERIFIED"));
             }
-            return List.of();
+            String role = jwt.getClaimAsString("role");
+            if (role != null && !role.isBlank()) {
+                authorities.add(new SimpleGrantedAuthority("ROLE_" + role.trim().toUpperCase(java.util.Locale.ROOT)));
+            } else {
+                authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+            }
+            return authorities;
         });
         return converter;
     }

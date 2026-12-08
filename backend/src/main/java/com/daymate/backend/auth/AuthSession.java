@@ -7,15 +7,20 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "auth_sessions")
-class AuthSession {
+public class AuthSession {
 
     @Id
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 36)
     private UUID id;
 
-    @Column(name = "user_id", nullable = false)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "user_id", nullable = false, length = 36)
     private UUID userId;
 
     @Column(name = "refresh_token_hash", nullable = false, unique = true, length = 64)
@@ -54,23 +59,35 @@ class AuthSession {
         this.expiresAt = expiresAt;
     }
 
-    UUID getId() {
+    public UUID getId() {
         return id;
     }
 
-    UUID getUserId() {
+    public UUID getUserId() {
         return userId;
     }
 
-    boolean isRememberMe() {
+    public boolean isRememberMe() {
         return rememberMe;
     }
 
-    Instant getExpiresAt() {
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getLastUsedAt() {
+        return lastUsedAt;
+    }
+
+    public Instant getExpiresAt() {
         return expiresAt;
     }
 
-    boolean isActiveAt(Instant now) {
+    public Instant getRevokedAt() {
+        return revokedAt;
+    }
+
+    public boolean isActiveAt(Instant now) {
         return revokedAt == null && expiresAt.isAfter(now);
     }
 
@@ -79,7 +96,7 @@ class AuthSession {
         lastUsedAt = usedAt;
     }
 
-    void revoke(Instant revokedAt) {
+    public void revoke(Instant revokedAt) {
         if (this.revokedAt == null) {
             this.revokedAt = revokedAt;
         }

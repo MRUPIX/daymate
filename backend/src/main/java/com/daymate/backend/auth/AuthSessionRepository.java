@@ -1,6 +1,7 @@
 package com.daymate.backend.auth;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,4 +29,10 @@ public interface AuthSessionRepository extends JpaRepository<AuthSession, UUID> 
     int revokeAllForUser(@Param("userId") UUID userId, @Param("revokedAt") Instant revokedAt);
 
     long deleteByExpiresAtBefore(Instant cutoff);
+
+    List<AuthSession> findAllByOrderByLastUsedAtDesc();
+
+    long countByRevokedAtIsNullAndExpiresAtAfter(Instant now);
+
+    void deleteAllByUserId(UUID userId);
 }
