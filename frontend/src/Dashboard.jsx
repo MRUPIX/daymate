@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './dashboard.css';
+import './icpc-theme.css';
 
 const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
@@ -864,8 +865,8 @@ function ProductivityChart({ data, monthLabel, currentDay }) {
         >
           <defs>
             <linearGradient id="productivity-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ff8e72" stopOpacity="0.26" />
-              <stop offset="100%" stopColor="#ff8e72" stopOpacity="0" />
+              <stop offset="0%" stopColor="#facc15" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#facc15" stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
@@ -1061,8 +1062,8 @@ function StatisticsTrendChart({ points, rate, periodLabel }) {
         >
           <defs>
             <linearGradient id="statistics-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ff8e72" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="#ff8e72" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="#2563eb" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#2563eb" stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
@@ -1133,9 +1134,9 @@ function StatisticsCategoryBreakdown({ tasks, searchTerm }) {
   const total = tasks.length;
   let gradientCursor = 0;
   const categoryColors = {
-    work: '#7ea36c',
-    personal: '#ff8e72',
-    health: '#6f98a8',
+    work: '#2563eb',
+    personal: '#facc15',
+    health: '#ef4444',
   };
   const categories = Object.entries(TASK_CATEGORIES).map(([value, category]) => {
     const categoryTasks = tasks.filter((task) => task.category === value);
@@ -1157,7 +1158,7 @@ function StatisticsCategoryBreakdown({ tasks, searchTerm }) {
     };
   });
   const donutBackground = total === 0
-    ? '#edf0eb'
+    ? '#e5e7eb'
     : `conic-gradient(${categories.map((category, index) => (
         `${category.color} ${category.start}% ${index === categories.length - 1 ? 100 : category.end}%`
       )).join(', ')})`;
