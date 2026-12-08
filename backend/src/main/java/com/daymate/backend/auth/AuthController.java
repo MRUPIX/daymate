@@ -222,6 +222,8 @@ public class AuthController {
                 user.getFullName(),
                 user.getUsername(),
                 user.getEmail(),
+                user.getRole().name(),
+                user.isEnabled(),
                 user.getCreatedAt(),
                 user.isEmailVerified());
     }
@@ -352,6 +354,8 @@ public class AuthController {
             String fullName,
             String username,
             String email,
+            String role,
+            boolean enabled,
             Instant createdAt,
             boolean emailVerified) {
     }

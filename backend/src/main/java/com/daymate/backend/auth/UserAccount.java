@@ -5,16 +5,22 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "app_users")
 public class UserAccount {
 
     @Id
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 36)
     private UUID id;
 
     @Column(name = "full_name", nullable = false, length = 100)
@@ -40,6 +46,13 @@ public class UserAccount {
 
     @Column(name = "password_changed_at", nullable = false)
     private Instant passwordChangedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private UserRole role = UserRole.USER;
+
+    @Column(nullable = false)
+    private boolean enabled = true;
 
     protected UserAccount() {
     }
@@ -103,6 +116,28 @@ public class UserAccount {
 
     public Instant getPasswordChangedAt() {
         return passwordChangedAt;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void updateRole(UserRole role) {
+        if (role != null) {
+            this.role = role;
+        }
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    public void markEmailVerified(Instant verifiedAt) {
+        verifyEmail(verifiedAt);
     }
 
     void verifyEmail(Instant verifiedAt) {

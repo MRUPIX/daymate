@@ -64,9 +64,8 @@ public class DatabaseConfiguration {
             throw new IllegalStateException("The configured database URL is invalid.", exception);
         }
 
-        if (!("postgres".equalsIgnoreCase(uri.getScheme())
-                || "postgresql".equalsIgnoreCase(uri.getScheme()))) {
-            throw new IllegalStateException("DATABASE_URL must use the postgres or postgresql scheme.");
+        if (!"mysql".equalsIgnoreCase(uri.getScheme())) {
+            throw new IllegalStateException("DATABASE_URL must use the mysql scheme.");
         }
 
         String rawUserInfo = uri.getRawUserInfo();
@@ -86,7 +85,7 @@ public class DatabaseConfiguration {
             host = "[" + host + "]";
         }
 
-        StringBuilder jdbcUrl = new StringBuilder("jdbc:postgresql://").append(host);
+        StringBuilder jdbcUrl = new StringBuilder("jdbc:mysql://").append(host);
         if (uri.getPort() != -1) {
             jdbcUrl.append(':').append(uri.getPort());
         }

@@ -33,10 +33,15 @@ public class TaskController {
 
     private final TaskService taskService;
     private final TaskAnalyticsService analyticsService;
+    private final TaskPromptService promptService;
 
-    public TaskController(TaskService taskService, TaskAnalyticsService analyticsService) {
+    public TaskController(
+            TaskService taskService,
+            TaskAnalyticsService analyticsService,
+            TaskPromptService promptService) {
         this.taskService = taskService;
         this.analyticsService = analyticsService;
+        this.promptService = promptService;
     }
 
     @GetMapping("/summary")
@@ -99,6 +104,24 @@ public class TaskController {
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long id) {
         return taskService.getTask(parseUserId(jwt), id);
+    }
+
+    @PostMapping("/parse-prompt")
+    TaskPromptService.PromptPreviewResponse parsePrompt(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody PromptTaskRequest request) {
+        parseUserId(jwt);
+        return promptService.parsePrompt(request.prompt());
+    }
+
+    @PostMapping("/from-prompt")
+    ResponseEntity<TaskService.TaskResponse> createFromPrompt(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody PromptTaskRequest request) {
+        TaskService.TaskResponse created = promptService.createFromPrompt(
+                parseUserId(jwt),
+                request.prompt());
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PostMapping
@@ -188,6 +211,12 @@ public class TaskController {
             return null;
         }
         return TaskCategory.fromValue(raw);
+    }
+
+    record PromptTaskRequest(
+            @NotBlank(message = "Prompt is required.")
+            @Size(max = 1000, message = "Prompt must not exceed 1000 characters.")
+            String prompt) {
     }
 
     record CreateTaskRequest(

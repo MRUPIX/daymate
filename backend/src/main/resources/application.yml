@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/daymate
-    username: daymate
-    password: ${DB_PASSWORD:daymate_dev}
+    url: jdbc:mysql://localhost:${DB_PORT:3306}/daymate?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: validate

@@ -82,9 +82,11 @@ public class AuthService {
             user = userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException exception) {
             if (exception.getCause() instanceof ConstraintViolationException violation
-                    && "23505".equals(violation.getSQLState())) {
+                    && ("23505".equals(violation.getSQLState()) || "23000".equals(violation.getSQLState()))) {
                 String constraint = violation.getConstraintName();
-                if (constraint != null && constraint.toLowerCase(Locale.ROOT).contains("uk_app_users_username")) {
+                String message = violation.getMessage();
+                if ((constraint != null && constraint.toLowerCase(Locale.ROOT).contains("uk_app_users_username"))
+                        || (message != null && message.toLowerCase(Locale.ROOT).contains("uk_app_users_username"))) {
                     throw new UsernameAlreadyInUseException();
                 }
                 throw new EmailAlreadyInUseException();
@@ -119,6 +121,9 @@ public class AuthService {
         if (!passwordEncoder.matches(password, user.getPasswordHash())) {
             throw new InvalidCredentialsException();
         }
+        if (!user.isEnabled()) {
+            throw new AccountDisabledException();
+        }
 
         return authenticate(user, rememberMe);
     }
@@ -128,6 +133,9 @@ public class AuthService {
         AuthSessionService.SessionCredentials credentials = sessionService.refresh(refreshToken);
         UserAccount user = userRepository.findById(credentials.session().getUserId())
                 .orElseThrow(InvalidAuthTokenException::new);
+        if (!user.isEnabled()) {
+            throw new InvalidAuthTokenException();
+        }
         return issue(user, credentials);
     }
 

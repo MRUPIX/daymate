@@ -32,6 +32,12 @@ public class AuthExceptionHandler {
                 .body(ApiError.of("invalid_credentials", exception.getMessage()));
     }
 
+    @ExceptionHandler(AccountDisabledException.class)
+    ResponseEntity<ApiError> accountDisabled(AccountDisabledException exception) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiError.of("account_disabled", exception.getMessage()));
+    }
+
     @ExceptionHandler(InvalidAuthTokenException.class)
     ResponseEntity<ApiError> invalidAuthToken(InvalidAuthTokenException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

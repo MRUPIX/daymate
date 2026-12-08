@@ -1,5 +1,7 @@
 package com.daymate.backend.auth;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,4 +16,14 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
     boolean existsByEmail(String email);
 
     boolean existsByUsername(String username);
+
+    boolean existsByRole(UserRole role);
+
+    List<UserAccount> findAllByOrderByCreatedAtDesc();
+
+    long countByRole(UserRole role);
+
+    long countByEnabledTrue();
+
+    long countByCreatedAtAfter(Instant cutoff);
 }

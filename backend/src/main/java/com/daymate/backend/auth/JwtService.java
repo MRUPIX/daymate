@@ -43,6 +43,7 @@ public class JwtService {
                 .claim("sid", session.getId().toString())
                 .claim("email", user.getEmail())
                 .claim("name", user.getFullName())
+                .claim("role", user.getRole().name())
                 .claim("email_verified", user.isEmailVerified())
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256)
