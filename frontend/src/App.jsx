@@ -527,7 +527,14 @@ export default function App() {
     );
   }
 
-  const dashboardProps = { user: session?.user, onLogout: handleLogout, logoutPending, logoutError };
+  const dashboardProps = {
+    user: session?.user,
+    accessToken: session?.accessToken,
+    onSessionRefresh: setSession,
+    onLogout: handleLogout,
+    logoutPending,
+    logoutError,
+  };
 
   return (
     <Routes>

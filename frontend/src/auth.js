@@ -113,6 +113,19 @@ export function refreshSession() {
   return refreshRequest;
 }
 
+export async function authorizedRequest(path, { body, method = 'GET', signal, token, onSession } = {}) {
+  try {
+    return await apiRequest(path, { body, method, signal, token });
+  } catch (error) {
+    if (error?.status !== 401 || signal?.aborted) {
+      throw error;
+    }
+    const refreshed = await refreshSession();
+    onSession?.(refreshed);
+    return apiRequest(path, { body, method, signal, token: refreshed.accessToken });
+  }
+}
+
 export async function logout(token) {
   const revokeSession = (accessToken) => apiRequest('/api/auth/logout', {
     method: 'POST',

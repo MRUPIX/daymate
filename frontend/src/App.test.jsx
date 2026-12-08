@@ -29,9 +29,12 @@ async function fillSignup(user) {
 
 describe('Persian authentication pages', () => {
   beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(Response.json(
-      { code: 'invalid_or_expired_token' }, { status: 401 },
-    )));
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async (url) => {
+      if (String(url).startsWith('/api/tasks')) {
+        return Response.json([]);
+      }
+      return Response.json({ code: 'invalid_or_expired_token' }, { status: 401 });
+    }));
   });
 
   afterEach(() => vi.unstubAllGlobals());
@@ -70,14 +73,22 @@ describe('Persian authentication pages', () => {
 
   it('sends username, email, and password on signup and opens the dashboard', async () => {
     const user = userEvent.setup();
-    fetch.mockResolvedValueOnce(Response.json(session, { status: 201 }));
+    fetch.mockImplementation(async (url) => {
+      if (url === '/api/auth/signup') {
+        return Response.json(session, { status: 201 });
+      }
+      if (String(url).startsWith('/api/tasks')) {
+        return Response.json([]);
+      }
+      return Response.json({ code: 'invalid_or_expired_token' }, { status: 401 });
+    });
     renderAt('/signup');
 
     await fillSignup(user);
     await user.click(screen.getByRole('button', { name: 'ساخت حساب کاربری' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: /Sara_Ahmadi/ })).toBeInTheDocument();
-    expect(fetch).toHaveBeenLastCalledWith('/api/auth/signup', expect.objectContaining({
+    expect(fetch).toHaveBeenCalledWith('/api/auth/signup', expect.objectContaining({
       method: 'POST',
       credentials: 'include',
       body: JSON.stringify({ username: 'Sara_Ahmadi', email: 'sara@example.com', password: 'secure-password' }),
@@ -88,7 +99,15 @@ describe('Persian authentication pages', () => {
     'sends the login identifier %s and opens the dashboard',
     async (identifier) => {
       const user = userEvent.setup();
-      fetch.mockResolvedValueOnce(Response.json(session));
+      fetch.mockImplementation(async (url) => {
+        if (url === '/api/auth/login') {
+          return Response.json(session);
+        }
+        if (String(url).startsWith('/api/tasks')) {
+          return Response.json([]);
+        }
+        return Response.json({ code: 'invalid_or_expired_token' }, { status: 401 });
+      });
       renderAt('/login');
 
       await user.type(await screen.findByLabelText(/^ایمیل یا نام کاربری/), identifier);
@@ -97,7 +116,7 @@ describe('Persian authentication pages', () => {
       await user.click(screen.getByRole('button', { name: 'ورود به دی‌میت' }));
 
       expect(await screen.findByRole('heading', { level: 1, name: /Sara_Ahmadi/ })).toBeInTheDocument();
-      expect(fetch).toHaveBeenLastCalledWith('/api/auth/login', expect.objectContaining({
+      expect(fetch).toHaveBeenCalledWith('/api/auth/login', expect.objectContaining({
         method: 'POST',
         credentials: 'include',
         body: JSON.stringify({ identifier, password: 'secure-password', rememberMe: true }),
@@ -110,7 +129,12 @@ describe('Persian authentication pages', () => {
     ['email_in_use', 'این ایمیل قبلاً ثبت شده است.', /^ایمیل/],
   ])('shows server error %s on the correct signup field', async (code, message, label) => {
     const user = userEvent.setup();
-    fetch.mockResolvedValueOnce(Response.json({ code }, { status: 409 }));
+    fetch.mockImplementation(async (url) => {
+      if (url === '/api/auth/signup') {
+        return Response.json({ code }, { status: 409 });
+      }
+      return Response.json({ code: 'invalid_or_expired_token' }, { status: 401 });
+    });
     renderAt('/signup');
 
     await fillSignup(user);
@@ -122,7 +146,12 @@ describe('Persian authentication pages', () => {
 
   it('keeps the user on the login form when the server rejects credentials', async () => {
     const user = userEvent.setup();
-    fetch.mockResolvedValueOnce(Response.json({ code: 'invalid_credentials' }, { status: 401 }));
+    fetch.mockImplementation(async (url) => {
+      if (url === '/api/auth/login') {
+        return Response.json({ code: 'invalid_credentials' }, { status: 401 });
+      }
+      return Response.json({ code: 'invalid_or_expired_token' }, { status: 401 });
+    });
     renderAt('/login');
 
     await user.type(await screen.findByLabelText(/^ایمیل یا نام کاربری/), 'sara_ahmadi');
@@ -141,9 +170,18 @@ describe('Persian authentication pages', () => {
 
   it('restores a session on reload and revokes it on logout', async () => {
     const user = userEvent.setup();
-    fetch.mockReset()
-      .mockResolvedValueOnce(Response.json(session))
-      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    fetch.mockReset().mockImplementation(async (url) => {
+      if (url === '/api/auth/refresh') {
+        return Response.json(session);
+      }
+      if (url === '/api/auth/logout') {
+        return new Response(null, { status: 204 });
+      }
+      if (String(url).startsWith('/api/tasks')) {
+        return Response.json([]);
+      }
+      return new Response(null, { status: 404 });
+    });
     renderAt('/dashboard');
 
     expect(await screen.findByRole('heading', { level: 1, name: /Sara_Ahmadi/ })).toBeInTheDocument();
