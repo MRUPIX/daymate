@@ -12,7 +12,7 @@ import './icpc-theme.css';
 
 const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
-const PRIORITIES = {
+export const PRIORITIES = {
   high: { label: 'زیاد', icon: 'arrow-up' },
   medium: { label: 'متوسط', icon: 'minus' },
   low: { label: 'کم', icon: 'arrow-down' },
@@ -48,7 +48,7 @@ const TASK_SCHEDULES = {
 
 const SCHEDULE_ORDER = ['today', 'tomorrow', 'week'];
 
-const TASK_CATEGORIES = {
+export const TASK_CATEGORIES = {
   work: { label: 'کاری', tone: 'green' },
   personal: { label: 'شخصی', tone: 'coral' },
   health: { label: 'سلامتی', tone: 'blue' },
@@ -83,7 +83,7 @@ const CALENDAR_PARTS_FORMATTER = new Intl.DateTimeFormat('en-US-u-ca-persian', {
   day: 'numeric',
 });
 
-const FULL_DATE_FORMATTER = new Intl.DateTimeFormat('fa-IR', {
+export const FULL_DATE_FORMATTER = new Intl.DateTimeFormat('fa-IR', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
@@ -95,7 +95,7 @@ const MONTH_FORMATTER = new Intl.DateTimeFormat('fa-IR', {
   year: 'numeric',
 });
 
-function toPersianDigits(value) {
+export function toPersianDigits(value) {
   return String(value).replace(/\d/g, (digit) => PERSIAN_DIGITS[Number(digit)]);
 }
 
@@ -336,9 +336,17 @@ const DASHBOARD_ICONS = {
         <circle cx="12" cy="12" r="1" />
       </>
     ),
+    shield: <path d="M12 3 4 6v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-3Z" />,
+    users: (
+      <>
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
+      </>
+    ),
 };
 
-function DashboardIcon({ name }) {
+export function DashboardIcon({ name }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       {DASHBOARD_ICONS[name]}
@@ -364,7 +372,11 @@ function DashboardLogo() {
   );
 }
 
-function Sidebar({ monthlyRate, activePage }) {
+export function Sidebar({ monthlyRate, activePage, user }) {
+  const navItems = user?.role === 'ADMIN'
+    ? [...NAV_ITEMS, { label: 'پنل مدیریت', icon: 'shield', to: '/admin', page: 'admin' }]
+    : NAV_ITEMS;
+
   return (
     <aside className="dashboard-sidebar" aria-label="ناوبری اصلی">
       <Link className="dashboard-brand" to="/dashboard" aria-label="دی‌میت، داشبورد">
@@ -376,7 +388,7 @@ function Sidebar({ monthlyRate, activePage }) {
       </Link>
 
       <nav className="dashboard-nav">
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const isActive = item.page === activePage;
 
           return (
@@ -410,7 +422,7 @@ function Sidebar({ monthlyRate, activePage }) {
   );
 }
 
-function TopBar({
+export function TopBar({
   tasks = [],
   searchTerm,
   onSearch,
@@ -418,6 +430,7 @@ function TopBar({
   onToggleNotifications,
   searchPlaceholder,
   displayName,
+  user,
   onLogout,
   logoutPending,
 }) {
@@ -514,7 +527,7 @@ function TopBar({
           <span className="profile-avatar" aria-hidden="true">{Array.from(displayName)[0]}</span>
           <span className="profile-copy">
             <strong><bdi>{displayName}</bdi></strong>
-            <small>حساب شخصی</small>
+            <small>{user?.role === 'ADMIN' ? 'مدیر سیستم' : 'حساب شخصی'}</small>
           </span>
         </div>
         <button className="text-button dashboard-logout" type="button" onClick={onLogout} disabled={logoutPending}>
@@ -2353,7 +2366,7 @@ export default function Dashboard({
 
   return (
     <div className="dashboard-page" dir="rtl">
-      <Sidebar monthlyRate={overallCompletion} activePage={page} />
+      <Sidebar monthlyRate={overallCompletion} activePage={page} user={user} />
 
       <main className="dashboard-workspace">
         <TopBar
@@ -2363,6 +2376,7 @@ export default function Dashboard({
           notificationsOpen={notificationsOpen}
           onToggleNotifications={() => setNotificationsOpen((current) => !current)}
           displayName={displayName}
+          user={user}
           onLogout={onLogout}
           logoutPending={logoutPending}
           searchPlaceholder={isCalendarPage

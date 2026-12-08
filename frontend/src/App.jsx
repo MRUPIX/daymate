@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import AdminDashboard from './AdminDashboard.jsx';
 import { login, logout, refreshSession, signup } from './auth.js';
 import Dashboard from './Dashboard.jsx';
 
@@ -16,6 +17,7 @@ const fieldMessages = {
 };
 const requestMessages = {
   invalid_credentials: 'ایمیل، نام کاربری یا رمز عبور نادرست است.',
+  account_disabled: 'این حساب کاربری مسدود شده است.',
   rate_limited: 'تعداد تلاش‌ها زیاد است. کمی بعد دوباره تلاش کنید.',
   network_error: 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.',
 };
@@ -547,6 +549,12 @@ export default function App() {
         <Route path="/tasks" element={<Dashboard page="tasks" {...dashboardProps} />} />
         <Route path="/calendar" element={<Dashboard page="calendar" {...dashboardProps} />} />
         <Route path="/statistics" element={<Dashboard page="statistics" {...dashboardProps} />} />
+        <Route
+          path="/admin"
+          element={session?.user?.role === 'ADMIN'
+            ? <AdminDashboard {...dashboardProps} />
+            : <Navigate to="/dashboard" replace />}
+        />
       </Route>
       <Route path="*" element={<Navigate to={session ? '/dashboard' : '/login'} replace />} />
     </Routes>
