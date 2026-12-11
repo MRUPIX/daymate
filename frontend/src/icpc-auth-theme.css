@@ -1,0 +1,1260 @@
+/* Scoped AUT-ICPC Auth & Base Theme (data-theme="icpc") */
+html[data-theme="icpc"] {
+  font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+  color: #111111;
+  background: #fffdf5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #111111;
+  --ink-deep: #000000;
+  --paper: #ffffff;
+  --canvas: #fffdf5;
+  --yellow: #facc15;
+  --lime: #facc15;
+  --coral: #2563eb;
+  --sky: #93c5fd;
+  --mint: #a7f3d0;
+  --red: #ef4444;
+  --muted: #4b5563;
+  --line: #111111;
+  --danger: #ef4444;
+  --shadow-comic: 4px 4px 0 0 #111111;
+  --shadow-comic-sm: 2px 2px 0 0 #111111;
+  --shadow-comic-lg: 8px 8px 0 0 #111111;
+}
+
+html[data-theme="icpc"] * {
+  box-sizing: border-box;
+}
+
+html[data-theme="icpc"] {
+  min-width: 320px;
+  background: var(--canvas);
+}
+
+html[data-theme="icpc"] body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--ink);
+  background-color: var(--canvas);
+}
+
+html[data-theme="icpc"] button,
+html[data-theme="icpc"] input {
+  font: inherit;
+}
+
+html[data-theme="icpc"] button,
+html[data-theme="icpc"] a,
+html[data-theme="icpc"] label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-theme="icpc"] button,
+html[data-theme="icpc"] a {
+  outline: none;
+}
+
+html[data-theme="icpc"] button:focus-visible,
+html[data-theme="icpc"] a:focus-visible,
+html[data-theme="icpc"] input:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+html[data-theme="icpc"] .auth-page {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+  padding: 28px;
+  overflow: hidden;
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, rgba(17, 17, 17, 0.13) 1.25px, transparent 1.5px);
+  background-size: 14px 14px;
+}
+
+html[data-theme="icpc"] .auth-shell {
+  direction: ltr;
+  display: grid;
+  grid-template-areas: "visual form";
+  grid-template-columns: minmax(450px, 1.06fr) minmax(440px, 0.94fr);
+  width: min(1180px, 100%);
+  min-height: min(720px, calc(100svh - 56px));
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: var(--shadow-comic-lg);
+}
+
+html[data-theme="icpc"] .form-panel {
+  direction: rtl;
+  grid-area: form;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 50px clamp(38px, 5vw, 68px) 30px;
+  background: var(--paper);
+}
+
+html[data-theme="icpc"] .form-content {
+  width: min(100%, 450px);
+  margin: auto;
+}
+
+html[data-theme="icpc"] .form-heading {
+  margin-bottom: 26px;
+}
+
+html[data-theme="icpc"] .form-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 4px 11px;
+  color: var(--ink);
+  background: var(--sky);
+  box-shadow: var(--shadow-comic-sm);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+html[data-theme="icpc"] .form-heading h1 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: clamp(1.85rem, 3vw, 2.45rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+
+html[data-theme="icpc"] .form-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.85;
+}
+
+html[data-theme="icpc"] .auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+html[data-theme="icpc"] .form-field {
+  min-width: 0;
+}
+
+html[data-theme="icpc"] .form-field > label,
+html[data-theme="icpc"] .label-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .form-field label > span,
+html[data-theme="icpc"] .label-row label > span {
+  color: var(--red);
+}
+
+html[data-theme="icpc"] .label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+html[data-theme="icpc"] .input-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  background: #ffffff;
+  box-shadow: 3px 3px 0 0 var(--ink);
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+html[data-theme="icpc"] .input-shell:focus-within {
+  border-color: var(--coral);
+  background: #fffdf5;
+  box-shadow: 3px 3px 0 0 var(--coral);
+}
+
+html[data-theme="icpc"] .input-shell.input-error {
+  border-color: var(--red);
+  background: #fef2f2;
+  box-shadow: 3px 3px 0 0 var(--red);
+}
+
+html[data-theme="icpc"] .input-shell.input-error:focus-within {
+  box-shadow: 3px 3px 0 0 var(--red);
+}
+
+html[data-theme="icpc"] .input-shell input {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  outline: 0;
+  padding: 0 46px;
+  color: var(--ink);
+  background: transparent;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+html[data-theme="icpc"] .input-shell input::placeholder {
+  color: #9ca3af;
+  font-weight: 400;
+  opacity: 1;
+}
+
+html[data-theme="icpc"] .input-shell input[dir="ltr"] {
+  text-align: left;
+}
+
+html[data-theme="icpc"] .field-icon {
+  position: absolute;
+  z-index: 1;
+  right: 14px;
+  display: grid;
+  width: 20px;
+  color: var(--ink);
+  pointer-events: none;
+  place-items: center;
+}
+
+html[data-theme="icpc"] .field-icon svg,
+html[data-theme="icpc"] .visibility-button svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+html[data-theme="icpc"] .visibility-button {
+  position: absolute;
+  left: 6px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  place-items: center;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+html[data-theme="icpc"] .visibility-button:hover {
+  border-color: var(--ink);
+  background: var(--yellow);
+}
+
+html[data-theme="icpc"] .text-button {
+  border: 0;
+  padding: 0;
+  color: var(--coral);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .text-button:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html[data-theme="icpc"] .field-error {
+  display: block;
+  margin-top: 7px;
+  color: var(--red);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+html[data-theme="icpc"] .check-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.7;
+  user-select: none;
+}
+
+html[data-theme="icpc"] .check-label input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+html[data-theme="icpc"] .custom-check {
+  display: grid;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  color: transparent;
+  background: #ffffff;
+  font-family: Arial, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 900;
+  place-items: center;
+  transition: all 140ms ease;
+}
+
+html[data-theme="icpc"] .check-label input:checked + .custom-check {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--yellow);
+  box-shadow: var(--shadow-comic-sm);
+}
+
+html[data-theme="icpc"] .check-label input:focus-visible + .custom-check {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+
+html[data-theme="icpc"] .terms-field,
+html[data-theme="icpc"] .remember-label {
+  margin-top: 2px;
+}
+
+html[data-theme="icpc"] .form-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: -2px;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--mint);
+  box-shadow: 3px 3px 0 0 var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+html[data-theme="icpc"] .form-notice > span {
+  display: grid;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  color: var(--ink);
+  background: #ffffff;
+  font-family: Arial, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 900;
+  place-items: center;
+}
+
+html[data-theme="icpc"] .form-notice-error {
+  color: #ffffff;
+  background: var(--red);
+}
+
+html[data-theme="icpc"] .form-notice-error > span {
+  color: var(--red);
+  background: #ffffff;
+}
+
+html[data-theme="icpc"] .submit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 53px;
+  margin-top: 4px;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 0 22px;
+  color: var(--ink);
+  background: var(--yellow);
+  box-shadow: var(--shadow-comic);
+  cursor: pointer;
+  font-size: 0.94rem;
+  font-weight: 900;
+  transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+html[data-theme="icpc"] .submit-button:hover {
+  background: #fde047;
+  box-shadow: var(--shadow-comic-sm);
+  transform: translate(2px, 2px);
+}
+
+html[data-theme="icpc"] .submit-button:active {
+  box-shadow: 0 0 0 0 var(--ink);
+  transform: translate(4px, 4px);
+}
+
+html[data-theme="icpc"] .submit-button:disabled {
+  box-shadow: var(--shadow-comic-sm);
+  cursor: wait;
+  opacity: 0.75;
+  transform: none;
+}
+
+html[data-theme="icpc"] .submit-button svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+}
+
+html[data-theme="icpc"] .button-spinner,
+html[data-theme="icpc"] .session-spinner {
+  width: 19px;
+  height: 19px;
+  border: 2.5px solid rgba(17, 17, 17, 0.25);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+html[data-theme="icpc"] .switch-copy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+html[data-theme="icpc"] .switch-copy a {
+  border-bottom: 2.5px solid var(--yellow);
+  padding: 0 3px;
+  color: var(--ink);
+  font-weight: 900;
+  text-decoration: none;
+}
+
+html[data-theme="icpc"] .switch-copy a:hover {
+  background: var(--yellow);
+}
+
+html[data-theme="icpc"] .form-footer {
+  margin: 28px auto 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+html[data-theme="icpc"] .mobile-brand {
+  display: none;
+}
+
+html[data-theme="icpc"] .session-page,
+html[data-theme="icpc"] .account-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--ink);
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, rgba(17, 17, 17, 0.13) 1.25px, transparent 1.5px);
+  background-size: 14px 14px;
+}
+
+html[data-theme="icpc"] .session-page {
+  display: grid;
+  padding: 24px;
+  place-items: center;
+}
+
+html[data-theme="icpc"] .session-card {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  width: min(430px, 100%);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  padding: 38px;
+  background: var(--paper);
+  box-shadow: var(--shadow-comic-lg);
+  text-align: center;
+}
+
+html[data-theme="icpc"] .session-logo {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 24px;
+  color: var(--yellow);
+}
+
+html[data-theme="icpc"] .session-logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+html[data-theme="icpc"] .session-card .session-spinner {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 18px;
+}
+
+html[data-theme="icpc"] .session-card h1 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .session-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.9;
+}
+
+html[data-theme="icpc"] .session-actions {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+html[data-theme="icpc"] .secondary-button {
+  min-height: 44px;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 0 18px;
+  color: var(--ink);
+  background: #ffffff;
+  box-shadow: 3px 3px 0 0 var(--ink);
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 800;
+  transition: background-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+html[data-theme="icpc"] .secondary-button:hover {
+  background: var(--yellow);
+  box-shadow: 1px 1px 0 0 var(--ink);
+  transform: translate(2px, 2px);
+}
+
+html[data-theme="icpc"] .account-page {
+  padding: 28px clamp(22px, 5vw, 70px) 60px;
+}
+
+html[data-theme="icpc"] .account-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(980px, 100%);
+  margin: 0 auto;
+}
+
+html[data-theme="icpc"] .account-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+
+html[data-theme="icpc"] .account-card {
+  width: min(720px, 100%);
+  margin: clamp(60px, 11vh, 110px) auto 0;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  padding: clamp(30px, 6vw, 56px);
+  background: var(--paper);
+  box-shadow: var(--shadow-comic-lg);
+}
+
+html[data-theme="icpc"] .account-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 5px 11px;
+  color: var(--ink);
+  background: var(--mint);
+  box-shadow: var(--shadow-comic-sm);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .account-status i {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  color: var(--ink);
+  background: #ffffff;
+  font-family: Arial, sans-serif;
+  font-style: normal;
+  place-items: center;
+}
+
+html[data-theme="icpc"] .account-card h1 {
+  margin: 20px 0 9px;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+html[data-theme="icpc"] .account-card > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.91rem;
+  line-height: 2;
+}
+
+html[data-theme="icpc"] .account-details {
+  display: grid;
+  gap: 0;
+  margin: 32px 0 0;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  background: var(--canvas);
+  box-shadow: var(--shadow-comic);
+}
+
+html[data-theme="icpc"] .account-details > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.55fr) minmax(0, 1fr);
+  gap: 18px;
+  padding: 16px 18px;
+  border-bottom: 2px solid var(--ink);
+}
+
+html[data-theme="icpc"] .account-details > div:last-child {
+  border-bottom: 0;
+}
+
+html[data-theme="icpc"] .account-details dt,
+html[data-theme="icpc"] .account-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.84rem;
+}
+
+html[data-theme="icpc"] .account-details dt {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+html[data-theme="icpc"] .account-details dd {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .visual-panel {
+  position: relative;
+  direction: rtl;
+  grid-area: visual;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-right: 3px solid var(--ink);
+  padding: 28px clamp(32px, 4.5vw, 56px) 28px;
+  color: var(--ink);
+  isolation: isolate;
+  background-color: #fffdf5;
+  background-image: radial-gradient(circle, rgba(17, 17, 17, 0.14) 1.25px, transparent 1.5px);
+  background-size: 14px 14px;
+}
+
+html[data-theme="icpc"] .visual-panel::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 10px;
+  border-bottom: 3px solid var(--ink);
+  background: linear-gradient(90deg, #ef4444 0 33.3%, #facc15 33.3% 66.6%, #2563eb 66.6% 100%);
+  content: "";
+}
+
+html[data-theme="icpc"] .visual-panel::after {
+  position: absolute;
+  z-index: -1;
+  left: -34px;
+  bottom: -34px;
+  width: 160px;
+  height: 160px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--yellow);
+  box-shadow: var(--shadow-comic);
+  transform: rotate(12deg);
+  content: "";
+}
+
+html[data-theme="icpc"] .brand {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 11px;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 7px 14px 7px 16px;
+  background: #ffffff;
+  box-shadow: var(--shadow-comic);
+}
+
+html[data-theme="icpc"] .brand-mark {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  color: var(--coral);
+}
+
+html[data-theme="icpc"] .brand-mark svg {
+  width: 100%;
+  height: 100%;
+}
+
+html[data-theme="icpc"] .brand-mark svg rect {
+  fill: var(--yellow);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+html[data-theme="icpc"] .brand-mark svg path {
+  stroke: var(--ink);
+}
+
+html[data-theme="icpc"] .brand-name {
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="icpc"] .visual-copy {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(18px, 3vh, 36px);
+}
+
+html[data-theme="icpc"] .visual-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 4px 10px;
+  color: var(--ink);
+  background: var(--yellow);
+  box-shadow: var(--shadow-comic-sm);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .visual-kicker i {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: var(--red);
+}
+
+html[data-theme="icpc"] .visual-copy h2 {
+  display: inline-block;
+  margin: 16px 0 14px;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 14px 18px;
+  background: #ffffff;
+  box-shadow: 5px 5px 0 0 var(--ink);
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.5;
+}
+
+html[data-theme="icpc"] .visual-copy h2 strong {
+  display: inline-block;
+  margin-top: 6px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 2px 10px;
+  color: #ffffff;
+  background: var(--coral);
+  box-shadow: var(--shadow-comic-sm);
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .visual-copy p {
+  max-width: 440px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.9;
+}
+
+html[data-theme="icpc"] .day-card {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 470px);
+  margin-top: clamp(18px, 2.5vh, 28px);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  padding: 18px 20px 16px;
+  background: #ffffff;
+  box-shadow: 6px 6px 0 0 var(--ink);
+}
+
+html[data-theme="icpc"] .day-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+html[data-theme="icpc"] .day-card-header > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+html[data-theme="icpc"] .day-card-header span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+html[data-theme="icpc"] .day-card-header strong {
+  color: var(--ink);
+  font-size: 0.98rem;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .progress-ring {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: conic-gradient(var(--yellow) 0 60%, #e5e7eb 60% 100%);
+  box-shadow: var(--shadow-comic-sm);
+  place-items: center;
+}
+
+html[data-theme="icpc"] .progress-ring::before {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #ffffff;
+  content: "";
+  grid-area: 1 / 1;
+}
+
+html[data-theme="icpc"] .progress-ring span {
+  z-index: 1;
+  color: var(--ink);
+  font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+  font-size: 0.65rem;
+  font-weight: 900;
+  grid-area: 1 / 1;
+}
+
+html[data-theme="icpc"] .progress-track {
+  height: 10px;
+  margin: 16px 0 12px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #f3f4f6;
+}
+
+html[data-theme="icpc"] .progress-track span {
+  display: block;
+  width: 60%;
+  height: 100%;
+  border-left: 2px solid var(--ink);
+  background: var(--yellow);
+}
+
+html[data-theme="icpc"] .task-list {
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-theme="icpc"] .task-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-bottom: 2px dashed rgba(17, 17, 17, 0.16);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+html[data-theme="icpc"] .task-row:last-child {
+  border-bottom: 0;
+}
+
+html[data-theme="icpc"] .task-row small {
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  padding: 2px 7px;
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .task-check {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: #ffffff;
+  font-family: Arial, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 900;
+  place-items: center;
+}
+
+html[data-theme="icpc"] .task-done {
+  color: var(--muted);
+}
+
+html[data-theme="icpc"] .task-done > span:nth-child(2) {
+  text-decoration: line-through;
+}
+
+html[data-theme="icpc"] .task-done .task-check {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--mint);
+  box-shadow: 1.5px 1.5px 0 0 var(--ink);
+}
+
+html[data-theme="icpc"] .floating-note {
+  position: relative;
+  z-index: 3;
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 16px;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 10px 14px;
+  color: var(--ink);
+  background: var(--sky);
+  box-shadow: var(--shadow-comic);
+  transform: rotate(-2deg);
+  animation: float 4s ease-in-out infinite;
+}
+
+html[data-theme="icpc"] .floating-note > span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  color: #ffffff;
+  background: var(--red);
+  font-family: Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 900;
+  place-items: center;
+}
+
+html[data-theme="icpc"] .floating-note p {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .floating-note small {
+  color: var(--ink);
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+html[data-theme="icpc"] .orb {
+  position: absolute;
+  z-index: -1;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+}
+
+html[data-theme="icpc"] .orb-one {
+  top: 70px;
+  left: 32px;
+  width: 44px;
+  height: 44px;
+  background: var(--red);
+  box-shadow: 3px 3px 0 0 var(--ink);
+  transform: rotate(-14deg);
+}
+
+html[data-theme="icpc"] .orb-two {
+  top: 28px;
+  left: 88px;
+  width: 28px;
+  height: 28px;
+  background: var(--coral);
+  box-shadow: 2px 2px 0 0 var(--ink);
+  transform: rotate(10deg);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: rotate(-2deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-2deg) translateY(-6px);
+  }
+}
+
+@media (max-width: 960px) {
+  html[data-theme="icpc"] .auth-page {
+    padding: 18px;
+  }
+
+  html[data-theme="icpc"] .auth-shell {
+    grid-template-columns: minmax(360px, 0.95fr) minmax(400px, 1.05fr);
+    min-height: calc(100svh - 36px);
+  }
+
+  html[data-theme="icpc"] .visual-panel {
+    padding-right: 32px;
+    padding-left: 32px;
+  }
+
+  html[data-theme="icpc"] .visual-copy h2 {
+    font-size: 1.75rem;
+  }
+
+  html[data-theme="icpc"] .floating-note {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  html[data-theme="icpc"] .auth-page {
+    display: block;
+    padding: 0;
+    overflow: visible;
+    background-color: var(--canvas);
+  }
+
+  html[data-theme="icpc"] .auth-shell {
+    display: block;
+    min-height: 100svh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  html[data-theme="icpc"] .visual-panel {
+    display: none;
+  }
+
+  html[data-theme="icpc"] .form-panel {
+    min-height: 100svh;
+    padding: 28px clamp(24px, 8vw, 72px) 24px;
+    background-color: var(--canvas);
+    background-image: radial-gradient(circle, rgba(17, 17, 17, 0.13) 1.25px, transparent 1.5px);
+    background-size: 14px 14px;
+  }
+
+  html[data-theme="icpc"] .mobile-brand {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 10px;
+    margin-bottom: 40px;
+    border: 2.5px solid var(--ink);
+    border-radius: 4px;
+    padding: 6px 12px;
+    color: var(--ink);
+    background: #ffffff;
+    box-shadow: var(--shadow-comic);
+  }
+
+  html[data-theme="icpc"] .mobile-brand .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  html[data-theme="icpc"] .form-footer {
+    margin-top: 34px;
+  }
+}
+
+@media (max-width: 520px) {
+  html[data-theme="icpc"] .account-page {
+    padding: 20px 18px 40px;
+  }
+
+  html[data-theme="icpc"] .account-header .secondary-button {
+    min-height: 40px;
+    padding: 0 13px;
+  }
+
+  html[data-theme="icpc"] .account-card {
+    margin-top: 40px;
+    border-radius: 6px;
+    padding: 26px 20px;
+  }
+
+  html[data-theme="icpc"] .account-details > div {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  html[data-theme="icpc"] .session-card {
+    padding: 30px 20px;
+  }
+
+  html[data-theme="icpc"] .form-panel {
+    padding: 22px 20px 20px;
+  }
+
+  html[data-theme="icpc"] .mobile-brand {
+    margin-bottom: 32px;
+  }
+
+  html[data-theme="icpc"] .form-heading {
+    margin-bottom: 22px;
+  }
+
+  html[data-theme="icpc"] .form-heading h1 {
+    font-size: 1.75rem;
+  }
+
+  html[data-theme="icpc"] .form-heading p {
+    font-size: 0.84rem;
+  }
+
+  html[data-theme="icpc"] .auth-form {
+    gap: 14px;
+  }
+
+  html[data-theme="icpc"] .input-shell input {
+    height: 48px;
+  }
+
+  html[data-theme="icpc"] .label-row {
+    align-items: flex-end;
+  }
+
+  html[data-theme="icpc"] .forgot-button {
+    max-width: 180px;
+    text-align: left;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 821px) {
+  html[data-theme="icpc"] .auth-shell {
+    min-height: 704px;
+  }
+
+  html[data-theme="icpc"] .form-panel {
+    padding-top: 32px;
+    padding-bottom: 24px;
+  }
+
+  html[data-theme="icpc"] .form-heading {
+    margin-bottom: 20px;
+  }
+
+  html[data-theme="icpc"] .auth-form {
+    gap: 13px;
+  }
+
+  html[data-theme="icpc"] .input-shell input {
+    height: 46px;
+  }
+
+  html[data-theme="icpc"] .visual-copy {
+    margin-top: 26px;
+  }
+
+  html[data-theme="icpc"] .day-card {
+    margin-top: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="icpc"] *,
+  html[data-theme="icpc"] *::before,
+  html[data-theme="icpc"] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-theme="icpc"] .auth-theme-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+html[data-theme="icpc"] .auth-theme-toggle {
+  padding: 6px 13px;
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  background: #facc15;
+  color: #111111;
+  font-size: 0.78rem;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 0 #111111;
+  cursor: pointer;
+}
+
+html[data-theme="icpc"] .auth-theme-toggle:hover {
+  background: #fde047;
+}
+

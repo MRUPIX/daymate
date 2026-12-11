@@ -101,6 +101,16 @@ export function getCurrentUser(token, options = {}) {
   });
 }
 
+export function updatePreferences(token, preferences, options = {}) {
+  return authorizedRequest('/api/auth/preferences', {
+    method: 'PATCH',
+    body: preferences,
+    token,
+    signal: options.signal,
+    onSession: options.onSession,
+  });
+}
+
 let refreshRequest;
 
 export function refreshSession() {
@@ -111,6 +121,19 @@ export function refreshSession() {
       .finally(() => { refreshRequest = undefined; });
   }
   return refreshRequest;
+}
+
+export async function authorizedRequest(path, { body, method = 'GET', signal, token, onSession } = {}) {
+  try {
+    return await apiRequest(path, { body, method, signal, token });
+  } catch (error) {
+    if (error?.status !== 401 || signal?.aborted) {
+      throw error;
+    }
+    const refreshed = await refreshSession();
+    onSession?.(refreshed);
+    return apiRequest(path, { body, method, signal, token: refreshed.accessToken });
+  }
 }
 
 export async function logout(token) {

@@ -1,134 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import PromptTaskComposer from './PromptTaskComposer.jsx';
+import {
+  createTask,
+  deleteTaskById,
+  getTaskStatistics,
+  listTasks,
+  toggleTaskStatus,
+} from './tasks.js';
 import './dashboard.css';
+import './icpc-theme.css';
 
 const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
-const PRIORITIES = {
+export const PRIORITIES = {
   high: { label: 'زیاد', icon: 'arrow-up' },
   medium: { label: 'متوسط', icon: 'minus' },
   low: { label: 'کم', icon: 'arrow-down' },
 };
-
-const INITIAL_TASKS = [
-  {
-    id: 1,
-    title: 'مرور برنامه‌ی هفتگی',
-    description: 'اولویت‌های این هفته را مرتب و زمان‌بندی کن.',
-    priority: 'medium',
-    dueTime: '08:00',
-    completed: true,
-    overdue: false,
-    schedule: 'today',
-    category: 'work',
-  },
-  {
-    id: 2,
-    title: 'جلسه با تیم طراحی',
-    description: 'نسخه‌ی جدید داشبورد و بازخوردهای کاربران را مرور کنیم.',
-    priority: 'high',
-    dueTime: '09:30',
-    completed: false,
-    overdue: true,
-    schedule: 'today',
-    category: 'work',
-  },
-  {
-    id: 3,
-    title: 'پاسخ به ایمیل‌های مهم',
-    description: 'پیام‌های علامت‌گذاری‌شده‌ی صندوق ورودی را بررسی کن.',
-    priority: 'medium',
-    dueTime: '11:15',
-    completed: true,
-    overdue: false,
-    schedule: 'today',
-    category: 'work',
-  },
-  {
-    id: 4,
-    title: 'آماده‌سازی گزارش پیشرفت',
-    description: 'خلاصه‌ی دستاوردها و موانع این ماه را ثبت کن.',
-    priority: 'high',
-    dueTime: '14:00',
-    completed: false,
-    overdue: false,
-    schedule: 'today',
-    category: 'work',
-  },
-  {
-    id: 5,
-    title: 'سی دقیقه مطالعه',
-    description: 'فصل سوم کتاب عادت‌های اتمی را تمام کن.',
-    priority: 'low',
-    dueTime: '18:00',
-    completed: false,
-    overdue: false,
-    schedule: 'today',
-    category: 'personal',
-  },
-  {
-    id: 6,
-    title: 'پیاده‌روی عصرگاهی',
-    description: 'یک مسیر کوتاه و آرام برای پایان روز.',
-    priority: 'low',
-    dueTime: '19:30',
-    completed: false,
-    overdue: false,
-    schedule: 'today',
-    category: 'health',
-  },
-  {
-    id: 7,
-    title: 'تکمیل طرح ارائه',
-    description: 'اسلایدهای جمع‌بندی و زمان‌بندی اجرا را آماده کن.',
-    priority: 'high',
-    dueTime: '10:00',
-    completed: false,
-    overdue: false,
-    schedule: 'tomorrow',
-    category: 'work',
-  },
-  {
-    id: 8,
-    title: 'خرید هفتگی خانه',
-    description: 'فهرست خرید را پیش از رفتن به فروشگاه مرور کن.',
-    priority: 'medium',
-    dueTime: '17:30',
-    completed: false,
-    overdue: false,
-    schedule: 'tomorrow',
-    category: 'personal',
-  },
-  {
-    id: 9,
-    title: 'رزرو وقت دندان‌پزشک',
-    description: 'برای معاینه‌ی دوره‌ای یک زمان مناسب پیدا کن.',
-    priority: 'low',
-    dueTime: '12:00',
-    completed: false,
-    overdue: false,
-    schedule: 'week',
-    category: 'health',
-  },
-  {
-    id: 10,
-    title: 'مرتب‌کردن پرونده‌های شخصی',
-    description: 'مدارک قدیمی را دسته‌بندی و بایگانی کن.',
-    priority: 'low',
-    dueTime: '16:00',
-    completed: true,
-    overdue: false,
-    schedule: 'week',
-    category: 'personal',
-  },
-];
 
 const NAV_ITEMS = [
   { label: 'داشبورد', icon: 'dashboard', to: '/dashboard', page: 'dashboard' },
   { label: 'کارهای من', icon: 'tasks', to: '/tasks', page: 'tasks' },
   { label: 'تقویم', icon: 'calendar', to: '/calendar', page: 'calendar' },
   { label: 'آمارها', icon: 'chart', to: '/statistics', page: 'statistics' },
-  { label: 'تنظیمات', icon: 'settings', to: '/dashboard#dashboard-profile' },
+  { label: 'تنظیمات', icon: 'settings', to: '/settings', page: 'settings' },
 ];
 
 const FILTERS = [
@@ -153,7 +49,7 @@ const TASK_SCHEDULES = {
 
 const SCHEDULE_ORDER = ['today', 'tomorrow', 'week'];
 
-const TASK_CATEGORIES = {
+export const TASK_CATEGORIES = {
   work: { label: 'کاری', tone: 'green' },
   personal: { label: 'شخصی', tone: 'coral' },
   health: { label: 'سلامتی', tone: 'blue' },
@@ -161,7 +57,20 @@ const TASK_CATEGORIES = {
 
 const PERSIAN_WEEKDAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
 
-const PRODUCTIVITY_PATTERN = [0.62, 0.78, 0.55, 0.88, 0.72, 0.92, 0.68, 0.81, 0.74, 0.96];
+const PERSIAN_MONTHS = [
+  'فروردین',
+  'اردیبهشت',
+  'خرداد',
+  'تیر',
+  'مرداد',
+  'شهریور',
+  'مهر',
+  'آبان',
+  'آذر',
+  'دی',
+  'بهمن',
+  'اسفند',
+];
 
 const STATISTICS_PERIODS = [
   { value: 'week', label: '۷ روز گذشته' },
@@ -169,75 +78,13 @@ const STATISTICS_PERIODS = [
   { value: 'year', label: 'امسال' },
 ];
 
-const STATISTICS_DATA = {
-  week: {
-    periodLabel: '۷ روز گذشته',
-    previousRate: 72,
-    activeDays: 7,
-    activeDetail: 'از ۷ روز گذشته',
-    streak: 5,
-    completedChange: 8,
-    points: [
-      { label: 'ش', accessibleLabel: 'شنبه', completed: 5, total: 6 },
-      { label: 'ی', accessibleLabel: 'یکشنبه', completed: 6, total: 8 },
-      { label: 'د', accessibleLabel: 'دوشنبه', completed: 4, total: 7 },
-      { label: 'س', accessibleLabel: 'سه‌شنبه', completed: 7, total: 8 },
-      { label: 'چ', accessibleLabel: 'چهارشنبه', completed: 6, total: 8 },
-      { label: 'پ', accessibleLabel: 'پنجشنبه', completed: 9, total: 10 },
-      { label: 'ج', accessibleLabel: 'جمعه', completed: 6, total: 7 },
-    ],
-  },
-  month: {
-    periodLabel: 'این ماه',
-    previousRate: 74,
-    activeDays: 24,
-    activeDetail: 'از ۲۸ روز سپری‌شده',
-    streak: 9,
-    completedChange: 23,
-    points: [
-      { label: '۱', accessibleLabel: 'روز ۱', completed: 16, total: 24 },
-      { label: '۴', accessibleLabel: 'روز ۴', completed: 19, total: 25 },
-      { label: '۷', accessibleLabel: 'روز ۷', completed: 18, total: 24 },
-      { label: '۱۰', accessibleLabel: 'روز ۱۰', completed: 22, total: 25 },
-      { label: '۱۳', accessibleLabel: 'روز ۱۳', completed: 20, total: 27 },
-      { label: '۱۶', accessibleLabel: 'روز ۱۶', completed: 24, total: 28 },
-      { label: '۱۹', accessibleLabel: 'روز ۱۹', completed: 21, total: 26 },
-      { label: '۲۲', accessibleLabel: 'روز ۲۲', completed: 25, total: 27 },
-      { label: '۲۵', accessibleLabel: 'روز ۲۵', completed: 23, total: 29 },
-      { label: '۲۸', accessibleLabel: 'روز ۲۸', completed: 27, total: 30 },
-    ],
-  },
-  year: {
-    periodLabel: 'امسال',
-    previousRate: 78,
-    activeDays: 286,
-    activeDetail: 'روز همراه با فعالیت',
-    streak: 24,
-    completedChange: 146,
-    points: [
-      { label: 'فرو', accessibleLabel: 'فروردین', completed: 102, total: 145 },
-      { label: 'ارد', accessibleLabel: 'اردیبهشت', completed: 112, total: 148 },
-      { label: 'خرد', accessibleLabel: 'خرداد', completed: 118, total: 150 },
-      { label: 'تیر', accessibleLabel: 'تیر', completed: 125, total: 154 },
-      { label: 'مرد', accessibleLabel: 'مرداد', completed: 121, total: 147 },
-      { label: 'شهر', accessibleLabel: 'شهریور', completed: 132, total: 155 },
-      { label: 'مهر', accessibleLabel: 'مهر', completed: 128, total: 152 },
-      { label: 'آبا', accessibleLabel: 'آبان', completed: 139, total: 158 },
-      { label: 'آذر', accessibleLabel: 'آذر', completed: 133, total: 154 },
-      { label: 'دی', accessibleLabel: 'دی', completed: 143, total: 160 },
-      { label: 'بهم', accessibleLabel: 'بهمن', completed: 140, total: 156 },
-      { label: 'اسف', accessibleLabel: 'اسفند', completed: 147, total: 162 },
-    ],
-  },
-};
-
 const CALENDAR_PARTS_FORMATTER = new Intl.DateTimeFormat('en-US-u-ca-persian', {
   year: 'numeric',
   month: 'numeric',
   day: 'numeric',
 });
 
-const FULL_DATE_FORMATTER = new Intl.DateTimeFormat('fa-IR', {
+export const FULL_DATE_FORMATTER = new Intl.DateTimeFormat('fa-IR', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
@@ -249,7 +96,7 @@ const MONTH_FORMATTER = new Intl.DateTimeFormat('fa-IR', {
   year: 'numeric',
 });
 
-function toPersianDigits(value) {
+export function toPersianDigits(value) {
   return String(value).replace(/\d/g, (digit) => PERSIAN_DIGITS[Number(digit)]);
 }
 
@@ -356,7 +203,20 @@ function shiftPersianMonth(date, offset) {
   return getCurrentCalendar(shifted).firstDate;
 }
 
-function createMonthlyData(calendar) {
+function createMonthlyData(calendar, tasks = [], now = new Date()) {
+  const countsByDay = new Map();
+
+  for (const task of tasks) {
+    const dueDate = getTaskDueDate(task, now);
+    const parts = getCalendarParts(dueDate);
+    if (parts.year === calendar.year && parts.month === calendar.month) {
+      const current = countsByDay.get(parts.day) ?? { total: 0, completed: 0 };
+      current.total += 1;
+      if (task.completed) current.completed += 1;
+      countsByDay.set(parts.day, current);
+    }
+  }
+
   return Array.from({ length: calendar.daysInMonth }, (_, index) => {
     const day = index + 1;
     const future = day > calendar.day;
@@ -365,15 +225,14 @@ function createMonthlyData(calendar) {
       return { day, completed: 0, total: 0, percentage: 0, future: true };
     }
 
-    const total = 5 + ((day * 3) % 5);
-    const completionRate = PRODUCTIVITY_PATTERN[(day - 1) % PRODUCTIVITY_PATTERN.length];
-    const completed = Math.max(1, Math.round(total * completionRate));
+    const counts = countsByDay.get(day) ?? { total: 0, completed: 0 };
+    const percentage = counts.total === 0 ? 0 : Math.round((counts.completed / counts.total) * 100);
 
     return {
       day,
-      completed,
-      total,
-      percentage: Math.round((completed / total) * 100),
+      completed: counts.completed,
+      total: counts.total,
+      percentage,
       future: false,
     };
   });
@@ -478,9 +337,17 @@ const DASHBOARD_ICONS = {
         <circle cx="12" cy="12" r="1" />
       </>
     ),
+    shield: <path d="M12 3 4 6v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-3Z" />,
+    users: (
+      <>
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
+      </>
+    ),
 };
 
-function DashboardIcon({ name }) {
+export function DashboardIcon({ name }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       {DASHBOARD_ICONS[name]}
@@ -506,7 +373,11 @@ function DashboardLogo() {
   );
 }
 
-function Sidebar({ monthlyRate, activePage }) {
+export function Sidebar({ monthlyRate, activePage, user }) {
+  const navItems = user?.role === 'ADMIN'
+    ? [...NAV_ITEMS, { label: 'پنل مدیریت', icon: 'shield', to: '/admin', page: 'admin' }]
+    : NAV_ITEMS;
+
   return (
     <aside className="dashboard-sidebar" aria-label="ناوبری اصلی">
       <Link className="dashboard-brand" to="/dashboard" aria-label="دی‌میت، داشبورد">
@@ -518,7 +389,7 @@ function Sidebar({ monthlyRate, activePage }) {
       </Link>
 
       <nav className="dashboard-nav">
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const isActive = item.page === activePage;
 
           return (
@@ -552,8 +423,40 @@ function Sidebar({ monthlyRate, activePage }) {
   );
 }
 
-function TopBar({ searchTerm, onSearch, notificationsOpen, onToggleNotifications, searchPlaceholder, displayName, onLogout, logoutPending }) {
+export function TopBar({
+  tasks = [],
+  searchTerm,
+  onSearch,
+  notificationsOpen,
+  onToggleNotifications,
+  searchPlaceholder,
+  displayName,
+  user,
+  onLogout,
+  logoutPending,
+}) {
   const searchInputRef = useRef(null);
+  const overdueItems = tasks
+    .filter((task) => task.overdue && !task.completed)
+    .slice(0, 2)
+    .map((task) => ({
+      id: `overdue-${task.id}`,
+      tone: 'coral',
+      icon: 'clock',
+      title: `کار عقب‌افتاده: ${task.title}`,
+      detail: task.dueTime ? `ساعت ${toPersianDigits(task.dueTime)}` : 'نیازمند پیگیری',
+    }));
+  const todayItems = tasks
+    .filter((task) => !task.completed && !task.overdue && task.schedule === 'today')
+    .slice(0, Math.max(0, 3 - overdueItems.length))
+    .map((task) => ({
+      id: `today-${task.id}`,
+      tone: 'lime',
+      icon: 'target',
+      title: `برنامه‌ی امروز: ${task.title}`,
+      detail: task.dueTime ? `ساعت ${toPersianDigits(task.dueTime)}` : 'در فهرست امروز',
+    }));
+  const notifications = [...overdueItems, ...todayItems];
 
   useEffect(() => {
     function focusSearch(event) {
@@ -594,43 +497,40 @@ function TopBar({ searchTerm, onSearch, notificationsOpen, onToggleNotifications
             onClick={onToggleNotifications}
           >
             <DashboardIcon name="bell" />
-            <span className="notification-dot" />
+            {notifications.length > 0 && <span className="notification-dot" />}
           </button>
           {notificationsOpen && (
             <div className="notification-panel" id="notification-panel">
               <div className="notification-header">
                 <strong>اعلان‌ها</strong>
-                <span>۲ تازه</span>
+                <span>{notifications.length > 0 ? `${toPersianDigits(notifications.length)} مورد` : 'همه انجام شده'}</span>
               </div>
-              <div className="notification-item">
-                <span className="notification-symbol notification-symbol-coral">
-                  <DashboardIcon name="clock" />
-                </span>
-                <p>
-                  جلسه‌ی تیم طراحی نزدیک است.
-                  <small>۱۵ دقیقه پیش</small>
-                </p>
-              </div>
-              <div className="notification-item">
-                <span className="notification-symbol notification-symbol-lime">
-                  <DashboardIcon name="trend" />
-                </span>
-                <p>
-                  بهره‌وری هفتگی شما ۸٪ بهتر شده است.
-                  <small>امروز</small>
-                </p>
-              </div>
+              {notifications.length > 0 ? (
+                notifications.map((item) => (
+                  <div className="notification-item" key={item.id}>
+                    <span className={`notification-symbol notification-symbol-${item.tone}`}>
+                      <DashboardIcon name={item.icon} />
+                    </span>
+                    <p>
+                      {item.title}
+                      <small>{item.detail}</small>
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <p className="notification-empty">اعلان جدیدی ندارید.</p>
+              )}
             </div>
           )}
         </div>
 
-        <div className="dashboard-profile" aria-label={`پروفایل ${displayName}`}>
+        <Link className="dashboard-profile" to="/settings" aria-label={`تنظیمات پروفایل ${displayName}`}>
           <span className="profile-avatar" aria-hidden="true">{Array.from(displayName)[0]}</span>
           <span className="profile-copy">
             <strong><bdi>{displayName}</bdi></strong>
-            <small>حساب شخصی</small>
+            <small>{user?.role === 'ADMIN' ? 'مدیر سیستم' : 'حساب شخصی'}</small>
           </span>
-        </div>
+        </Link>
         <button className="text-button dashboard-logout" type="button" onClick={onLogout} disabled={logoutPending}>
           {logoutPending ? 'در حال خروج…' : 'خروج'}
         </button>
@@ -735,9 +635,9 @@ function TaskItem({ task, onToggle }) {
           {priority.label}
         </span>
         {isOverdue && <span className="overdue-badge">عقب‌افتاده</span>}
-        <time dateTime={task.dueTime}>
+        <time dateTime={task.dueTime || undefined}>
           <DashboardIcon name="clock" />
-          {toPersianDigits(task.dueTime)}
+          {task.dueTime ? toPersianDigits(task.dueTime) : 'ـ'}
         </time>
       </div>
     </li>
@@ -864,8 +764,8 @@ function ProductivityChart({ data, monthLabel, currentDay }) {
         >
           <defs>
             <linearGradient id="productivity-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ff8e72" stopOpacity="0.26" />
-              <stop offset="100%" stopColor="#ff8e72" stopOpacity="0" />
+              <stop offset="0%" stopColor="#facc15" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#facc15" stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
@@ -951,8 +851,8 @@ function QuickStatistics({ completed, average, bestDay, overall, monthLabel }) {
     },
     {
       label: 'بهترین روز ماه',
-      value: `روز ${toPersianDigits(bestDay.day)}`,
-      detail: `${toPersianDigits(bestDay.percentage)}٪ تکمیل کارها`,
+      value: bestDay ? `روز ${toPersianDigits(bestDay.day)}` : '—',
+      detail: bestDay ? `${toPersianDigits(bestDay.percentage)}٪ تکمیل کارها` : 'هنوز کاری ثبت نشده',
       icon: 'trophy',
       tone: 'yellow',
     },
@@ -1005,7 +905,47 @@ function StatisticsMetricCard({ label, value, detail, badge, icon, tone }) {
   );
 }
 
-function StatisticsTrendChart({ points, rate, periodLabel }) {
+function formatStatisticsPoint(point, period) {
+  if (point.accessibleLabel) {
+    return point;
+  }
+
+  if (!point.startDate) {
+    return {
+      ...point,
+      accessibleLabel: point.label,
+    };
+  }
+
+  const date = parseDateKey(point.startDate);
+  if (period === 'week') {
+    const weekday = PERSIAN_WEEKDAYS[(date.getDay() + 1) % 7];
+    return {
+      ...point,
+      label: weekday.slice(0, 1),
+      accessibleLabel: weekday,
+    };
+  }
+
+  if (period === 'year') {
+    const { month } = getCalendarParts(date);
+    const monthName = PERSIAN_MONTHS[month - 1] ?? point.label;
+    return {
+      ...point,
+      label: monthName.slice(0, 3),
+      accessibleLabel: monthName,
+    };
+  }
+
+  const { day } = getCalendarParts(date);
+  return {
+    ...point,
+    label: toPersianDigits(day),
+    accessibleLabel: `روز ${toPersianDigits(day)}`,
+  };
+}
+
+function StatisticsTrendChart({ points, rate, periodLabel, loading = false }) {
   const [activeIndex, setActiveIndex] = useState(null);
   const width = 820;
   const height = 292;
@@ -1013,9 +953,14 @@ function StatisticsTrendChart({ points, rate, periodLabel }) {
   const chartWidth = width - padding.right - padding.left;
   const chartHeight = height - padding.top - padding.bottom;
   const gridValues = [100, 75, 50, 25, 0];
-  const pointValues = points.map((point) => Math.round((point.completed / point.total) * 100));
+  const pointValues = points.map((point) => (
+    point.total > 0 ? Math.round((point.completed / point.total) * 100) : (point.percentage ?? 0)
+  ));
 
   function getX(index) {
+    if (points.length <= 1) {
+      return padding.left + chartWidth / 2;
+    }
     return padding.left + (index / (points.length - 1)) * chartWidth;
   }
 
@@ -1026,7 +971,9 @@ function StatisticsTrendChart({ points, rate, periodLabel }) {
   const linePath = pointValues
     .map((value, index) => `${index === 0 ? 'M' : 'L'} ${getX(index)} ${getY(value)}`)
     .join(' ');
-  const areaPath = `${linePath} L ${getX(points.length - 1)} ${getY(0)} L ${getX(0)} ${getY(0)} Z`;
+  const areaPath = points.length > 0
+    ? `${linePath} L ${getX(points.length - 1)} ${getY(0)} L ${getX(0)} ${getY(0)} Z`
+    : '';
   const activePoint = activeIndex === null ? null : points[activeIndex];
   const activeValue = activeIndex === null ? null : pointValues[activeIndex];
   const activeX = activeIndex === null ? 0 : getX(activeIndex);
@@ -1049,10 +996,13 @@ function StatisticsTrendChart({ points, rate, periodLabel }) {
 
       <div className="statistics-chart-meta">
         <span><i /> نرخ تکمیل</span>
-        <small>{periodLabel}</small>
+        <small>{loading ? 'در حال بارگذاری…' : periodLabel}</small>
       </div>
 
-      <div className="statistics-chart-scroll">
+      {points.length === 0 ? (
+        <p className="statistics-empty">هنوز داده‌ای برای این بازه ثبت نشده است.</p>
+      ) : (
+        <div className="statistics-chart-scroll">
         <svg
           className="statistics-trend-chart"
           viewBox={`0 0 ${width} ${height}`}
@@ -1061,8 +1011,8 @@ function StatisticsTrendChart({ points, rate, periodLabel }) {
         >
           <defs>
             <linearGradient id="statistics-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ff8e72" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="#ff8e72" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="#2563eb" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#2563eb" stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
@@ -1124,7 +1074,8 @@ function StatisticsTrendChart({ points, rate, periodLabel }) {
             </g>
           )}
         </svg>
-      </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -1133,9 +1084,9 @@ function StatisticsCategoryBreakdown({ tasks, searchTerm }) {
   const total = tasks.length;
   let gradientCursor = 0;
   const categoryColors = {
-    work: '#7ea36c',
-    personal: '#ff8e72',
-    health: '#6f98a8',
+    work: '#2563eb',
+    personal: '#facc15',
+    health: '#ef4444',
   };
   const categories = Object.entries(TASK_CATEGORIES).map(([value, category]) => {
     const categoryTasks = tasks.filter((task) => task.category === value);
@@ -1157,7 +1108,7 @@ function StatisticsCategoryBreakdown({ tasks, searchTerm }) {
     };
   });
   const donutBackground = total === 0
-    ? '#edf0eb'
+    ? '#e5e7eb'
     : `conic-gradient(${categories.map((category, index) => (
         `${category.color} ${category.start}% ${index === categories.length - 1 ? 100 : category.end}%`
       )).join(', ')})`;
@@ -1263,27 +1214,72 @@ function StatisticsPriorityBreakdown({ tasks, searchTerm }) {
   );
 }
 
-function StatisticsView({ tasks, searchTerm, now }) {
+function StatisticsView({ tasks, searchTerm, now, accessToken, onSessionRefresh }) {
   const [period, setPeriod] = useState('month');
-  const periodData = STATISTICS_DATA[period];
-  const completed = periodData.points.reduce((sum, point) => sum + point.completed, 0);
-  const total = periodData.points.reduce((sum, point) => sum + point.total, 0);
-  const completionRate = total === 0 ? 0 : Math.round((completed / total) * 100);
-  const change = completionRate - periodData.previousRate;
-  const bestPoint = periodData.points.reduce((best, point) => {
+  const [statsResponse, setStatsResponse] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(Boolean(accessToken));
+  const [statsError, setStatsError] = useState('');
+  const [statsRefreshKey, setStatsRefreshKey] = useState(0);
+
+  useEffect(() => {
+    if (!accessToken) {
+      setStatsLoading(false);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    setStatsLoading(true);
+    setStatsError('');
+
+    getTaskStatistics(
+      accessToken,
+      { period, search: searchTerm },
+      { signal: controller.signal, onSession: onSessionRefresh },
+    )
+      .then((data) => {
+        setStatsResponse(data);
+        setStatsLoading(false);
+      })
+      .catch((error) => {
+        if (error.name === 'AbortError') return;
+        setStatsError(error.message || 'دریافت آمار از سرور ناموفق بود.');
+        setStatsLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [accessToken, onSessionRefresh, period, searchTerm, statsRefreshKey, tasks]);
+
+  const periodOption = STATISTICS_PERIODS.find((item) => item.value === period) ?? STATISTICS_PERIODS[1];
+  const points = (statsResponse?.points ?? []).map((point) => formatStatisticsPoint(point, period));
+  const completed = statsResponse?.completedCount ?? 0;
+  const total = statsResponse?.totalCount ?? 0;
+  const completionRate = statsResponse?.completionRate ?? 0;
+  const change = statsResponse?.rateChange ?? 0;
+  const completedChange = statsResponse?.completedChange ?? 0;
+  const activeDays = statsResponse?.activeDays ?? 0;
+  const streak = statsResponse?.bestStreak ?? statsResponse?.currentStreak ?? 0;
+  const goal = statsResponse?.goal ?? 85;
+  const goalGap = Math.max(0, goal - completionRate);
+  const pointsWithTasks = points.filter((point) => point.total > 0);
+  const bestPoint = pointsWithTasks.reduce((best, point) => {
     const percentage = Math.round((point.completed / point.total) * 100);
     const bestPercentage = Math.round((best.completed / best.total) * 100);
     return percentage > bestPercentage ? point : best;
-  }, periodData.points[0]);
-  const bestPointRate = Math.round((bestPoint.completed / bestPoint.total) * 100);
-  const goal = 85;
-  const goalGap = Math.max(0, goal - completionRate);
+  }, pointsWithTasks[0] ?? null);
+  const bestPointRate = bestPoint && bestPoint.total > 0
+    ? Math.round((bestPoint.completed / bestPoint.total) * 100)
+    : 0;
   const normalizedSearch = searchTerm.trim().toLocaleLowerCase('fa');
   const analyzedTasks = normalizedSearch
     ? tasks.filter((task) => (
         `${task.title} ${task.description ?? ''}`.toLocaleLowerCase('fa').includes(normalizedSearch)
       ))
     : tasks;
+  const activeDetail = period === 'week'
+    ? 'از ۷ روز گذشته'
+    : period === 'year'
+      ? 'روز همراه با فعالیت'
+      : 'در این ماه';
   const metrics = [
     {
       label: 'نرخ تکمیل',
@@ -1297,21 +1293,21 @@ function StatisticsView({ tasks, searchTerm, now }) {
       label: 'کارهای انجام‌شده',
       value: toPersianDigits(completed),
       detail: `از ${toPersianDigits(total)} کار برنامه‌ریزی‌شده`,
-      badge: `+${toPersianDigits(periodData.completedChange)}`,
+      badge: `${completedChange >= 0 ? '+' : ''}${toPersianDigits(completedChange)}`,
       icon: 'check',
       tone: 'green',
     },
     {
       label: 'روزهای فعال',
-      value: toPersianDigits(periodData.activeDays),
-      detail: periodData.activeDetail,
+      value: toPersianDigits(activeDays),
+      detail: activeDetail,
       badge: 'پیوسته',
       icon: 'calendar',
       tone: 'blue',
     },
     {
       label: 'بهترین پیوستگی',
-      value: `${toPersianDigits(periodData.streak)} روز`,
+      value: `${toPersianDigits(streak)} روز`,
       detail: 'بدون وقفه در انجام برنامه',
       badge: 'رکورد',
       icon: 'trophy',
@@ -1350,15 +1346,29 @@ function StatisticsView({ tasks, searchTerm, now }) {
         </div>
       </header>
 
+      {statsError && (
+        <div className="dashboard-tasks-error" role="alert">
+          <span>{statsError}</span>
+          <button
+            className="dashboard-retry-button"
+            type="button"
+            onClick={() => setStatsRefreshKey((current) => current + 1)}
+          >
+            تلاش مجدد
+          </button>
+        </div>
+      )}
+
       <section className="statistics-summary-grid" aria-label="خلاصه‌ی آمارها">
         {metrics.map((metric) => <StatisticsMetricCard {...metric} key={metric.label} />)}
       </section>
 
       <div className="statistics-main-grid">
         <StatisticsTrendChart
-          points={periodData.points}
+          points={points}
           rate={completionRate}
-          periodLabel={periodData.periodLabel}
+          periodLabel={periodOption.label}
+          loading={statsLoading}
           key={period}
         />
 
@@ -1392,13 +1402,13 @@ function StatisticsView({ tasks, searchTerm, now }) {
           <div className="statistics-goal-details">
             <div>
               <span><DashboardIcon name="trophy" /></span>
-              <p><small>بهترین عملکرد</small><strong>{bestPoint.accessibleLabel}</strong></p>
+              <p><small>بهترین عملکرد</small><strong>{bestPoint ? bestPoint.accessibleLabel : '—'}</strong></p>
               <b>{toPersianDigits(bestPointRate)}٪</b>
             </div>
             <div>
               <span><DashboardIcon name="trend" /></span>
-              <p><small>نسبت به قبل</small><strong>روند رو به رشد</strong></p>
-              <b>+{toPersianDigits(Math.max(0, change))}٪</b>
+              <p><small>نسبت به قبل</small><strong>روند تغییر دوره</strong></p>
+              <b>{change >= 0 ? '+' : ''}{toPersianDigits(change)}٪</b>
             </div>
           </div>
 
@@ -1480,9 +1490,9 @@ function MyTaskItem({ task, onToggle, onDelete }) {
           {priority.label}
         </span>
         {isOverdue && <span className="overdue-badge">عقب‌افتاده</span>}
-        <time dateTime={task.dueTime}>
+        <time dateTime={task.dueTime || undefined}>
           <DashboardIcon name="clock" />
-          {toPersianDigits(task.dueTime)}
+          {task.dueTime ? toPersianDigits(task.dueTime) : 'ـ'}
         </time>
       </div>
 
@@ -1510,6 +1520,9 @@ function MyTasksView({
   onToggle,
   onDelete,
   onAddTask,
+  onPromptTaskCreated,
+  accessToken,
+  onSessionRefresh,
   searchTerm,
   now,
 }) {
@@ -1555,6 +1568,12 @@ function MyTasksView({
           </button>
         </div>
       </header>
+
+      <PromptTaskComposer
+        accessToken={accessToken}
+        onSessionRefresh={onSessionRefresh}
+        onTaskCreated={onPromptTaskCreated}
+      />
 
       <section className="my-tasks-summary" aria-label="خلاصه‌ی کارها">
         <MyTaskSummaryCard
@@ -1704,7 +1723,9 @@ function MyTasksView({
                   <small>پیشنهاد برای تمرکز بعدی</small>
                   <strong>{nextTask.title}</strong>
                 </p>
-                <time dateTime={nextTask.dueTime}>{toPersianDigits(nextTask.dueTime)}</time>
+                <time dateTime={nextTask.dueTime || undefined}>
+                  {nextTask.dueTime ? toPersianDigits(nextTask.dueTime) : 'ـ'}
+                </time>
               </div>
             )}
           </section>
@@ -1776,7 +1797,9 @@ function CalendarAgendaTask({ task, onToggle }) {
           <i /> {category.label}
         </small>
       </div>
-      <time dateTime={task.dueTime}>{toPersianDigits(task.dueTime)}</time>
+      <time dateTime={task.dueTime || undefined}>
+        {task.dueTime ? toPersianDigits(task.dueTime) : 'ـ'}
+      </time>
     </li>
   );
 }
@@ -2047,9 +2070,13 @@ function CalendarView({
 function AddTaskModal({ onClose, onAdd, allTasks = false, calendarDate = null }) {
   const [titleError, setTitleError] = useState('');
   const [dueTimeError, setDueTimeError] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (submitting) return;
+
     const values = Object.fromEntries(new FormData(event.currentTarget));
     const title = values.title.trim();
 
@@ -2065,26 +2092,27 @@ function AddTaskModal({ onClose, onAdd, allTasks = false, calendarDate = null })
       return;
     }
 
-    const [hours, minutes] = values.dueTime.split(':').map(Number);
     const now = new Date();
     const schedule = calendarDate
       ? getTaskScheduleForDate(calendarDate, now)
       : allTasks ? values.schedule : 'today';
-    const overdue = (calendarDate && toDateKey(calendarDate) < toDateKey(now))
-      || (schedule === 'today' && hours * 60 + minutes < now.getHours() * 60 + now.getMinutes());
 
-    onAdd({
-      id: Date.now(),
-      title,
-      description: values.description.trim(),
-      priority: values.priority,
-      dueTime: values.dueTime,
-      completed: false,
-      overdue,
-      schedule,
-      category: allTasks ? values.category : 'work',
-      dueDate: calendarDate ? toDateKey(calendarDate) : undefined,
-    });
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      await onAdd({
+        title,
+        description: values.description.trim(),
+        priority: values.priority,
+        dueTime: values.dueTime,
+        schedule,
+        category: allTasks ? values.category : 'work',
+        dueDate: calendarDate ? toDateKey(calendarDate) : undefined,
+      });
+    } catch (error) {
+      setSubmitError(error.message || 'ثبت کار جدید ناموفق بود.');
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -2200,11 +2228,19 @@ function AddTaskModal({ onClose, onAdd, allTasks = false, calendarDate = null })
             </div>
           )}
 
+          {submitError && (
+            <div className="form-notice form-notice-error" role="alert">
+              {submitError}
+            </div>
+          )}
+
           <div className="task-modal-actions">
-            <button className="modal-cancel-button" type="button" onClick={onClose}>انصراف</button>
-            <button className="modal-submit-button" type="submit">
+            <button className="modal-cancel-button" type="button" onClick={onClose} disabled={submitting}>انصراف</button>
+            <button className="modal-submit-button" type="submit" disabled={submitting}>
               <DashboardIcon name="plus" />
-              {calendarDate ? 'افزودن به این روز' : allTasks ? 'افزودن کار' : 'افزودن به امروز'}
+              {submitting
+                ? 'در حال ثبت…'
+                : calendarDate ? 'افزودن به این روز' : allTasks ? 'افزودن کار' : 'افزودن به امروز'}
             </button>
           </div>
         </form>
@@ -2213,15 +2249,172 @@ function AddTaskModal({ onClose, onAdd, allTasks = false, calendarDate = null })
   );
 }
 
-export default function Dashboard({ page = 'dashboard', user, onLogout, logoutPending, logoutError }) {
+const THEME_OPTIONS = [
+  {
+    id: 'classic',
+    title: 'تم کلاسیک (دی‌میت)',
+    description: 'طراحی آرام و متعادل با پس‌زمینه‌ی کرم، سبز زیتونی و سایه‌های نرم.',
+    badge: 'تم اول',
+    swatches: ['#173f36', '#d7ef7d', '#ff8e72', '#f4f2ec'],
+  },
+  {
+    id: 'icpc',
+    title: 'تم دوم (سبک کمیک ICPC)',
+    description: 'طراحی نئو-بروتالیست الهام‌گرفته از aut-icpc.ir با خطوط مشکی ضخیم و زرد/آبی.',
+    badge: 'تم جدید',
+    swatches: ['#facc15', '#2563eb', '#93c5fd', '#111111'],
+  },
+];
+
+function ProfileSettingsView({ user, theme, onThemeChange, now }) {
+  const [savingTheme, setSavingTheme] = useState(false);
+  const [themeNotice, setThemeNotice] = useState('');
+  const [themeError, setThemeError] = useState('');
+
+  async function selectTheme(nextTheme) {
+    if (savingTheme || nextTheme === theme) {
+      return;
+    }
+    setSavingTheme(true);
+    setThemeNotice('');
+    setThemeError('');
+    try {
+      await onThemeChange?.(nextTheme);
+      setThemeNotice('تم انتخاب‌شده ذخیره شد و در حساب کاربری شما اعمال گردید.');
+    } catch (error) {
+      setThemeError(error?.message || 'ذخیره‌ی تنظیمات تم ناموفق بود.');
+    } finally {
+      setSavingTheme(false);
+    }
+  }
+
+  return (
+    <div className="dashboard-content settings-content">
+      <header className="dashboard-welcome settings-header">
+        <div>
+          <span className="welcome-overline">
+            <i /> شخصی‌سازی حساب کاربری
+          </span>
+          <h1>تنظیمات پروفایل و ظاهر</h1>
+          <p>اطلاعات حساب کاربری خود را ببینید و تم دلخواه‌تان را برای محیط برنامه انتخاب کنید.</p>
+        </div>
+        <time dateTime={now.toISOString().slice(0, 10)}>
+          <span><DashboardIcon name="calendar" /></span>
+          <div>
+            <small>امروز</small>
+            <strong>{FULL_DATE_FORMATTER.format(now)}</strong>
+          </div>
+        </time>
+      </header>
+
+      <div className="settings-grid">
+        <section className="dashboard-card settings-profile-card" aria-labelledby="settings-profile-title">
+          <div className="tasks-card-header">
+            <div>
+              <span className="section-kicker">مشخصات فردی</span>
+              <h2 id="settings-profile-title">اطلاعات حساب</h2>
+            </div>
+            <span className="summary-date-label">{user.role === 'ADMIN' ? 'مدیر سیستم' : 'حساب شخصی'}</span>
+          </div>
+
+          <dl className="settings-profile-list">
+            <div>
+              <dt>نام نمایشی</dt>
+              <dd><bdi>{user.fullName || '—'}</bdi></dd>
+            </div>
+            <div>
+              <dt>نام کاربری</dt>
+              <dd><bdi>{user.username ? `@${user.username}` : '—'}</bdi></dd>
+            </div>
+            <div>
+              <dt>ایمیل</dt>
+              <dd><bdi>{user.email}</bdi></dd>
+            </div>
+            <div>
+              <dt>وضعیت ایمیل</dt>
+              <dd>{user.emailVerified ? 'تاییدشده' : 'در انتظار تایید'}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="dashboard-card settings-theme-card" aria-labelledby="settings-theme-title">
+          <div className="tasks-card-header">
+            <div>
+              <span className="section-kicker">شخصی‌سازی محیط</span>
+              <h2 id="settings-theme-title">انتخاب تم ظاهری</h2>
+            </div>
+            <span className="summary-date-label">{savingTheme ? 'در حال ذخیره…' : 'ذخیره‌ی خودکار'}</span>
+          </div>
+
+          {themeError && (
+            <div className="dashboard-tasks-error" role="alert">
+              <span>{themeError}</span>
+            </div>
+          )}
+
+          {themeNotice && (
+            <div className="settings-save-notice" role="status" aria-live="polite">
+              {themeNotice}
+            </div>
+          )}
+
+          <div className="theme-option-grid" role="radiogroup" aria-label="انتخاب تم ظاهری">
+            {THEME_OPTIONS.map((option) => {
+              const selected = theme === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={savingTheme}
+                  className={`theme-option-card ${selected ? 'theme-option-active' : ''}`}
+                  onClick={() => selectTheme(option.id)}
+                >
+                  <div className="theme-option-top">
+                    <strong>{option.title}</strong>
+                    <span className="theme-option-badge">
+                      {selected ? 'فعال' : option.badge}
+                    </span>
+                  </div>
+                  <p>{option.description}</p>
+                  <div className="theme-swatches" aria-hidden="true">
+                    {option.swatches.map((color) => (
+                      <span key={color} style={{ background: color }} />
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export default function Dashboard({
+  page = 'dashboard',
+  user,
+  accessToken,
+  theme = 'classic',
+  onThemeChange,
+  onSessionRefresh,
+  onLogout,
+  logoutPending,
+  logoutError,
+}) {
   const now = new Date();
   const displayName = user.fullName || user.username || user.email;
   const isTasksPage = page === 'tasks';
   const isCalendarPage = page === 'calendar';
   const isStatisticsPage = page === 'statistics';
+  const isSettingsPage = page === 'settings';
   const calendar = getCurrentCalendar(now);
-  const initialMonthlyData = createMonthlyData(calendar);
-  const [tasks, setTasks] = useState(INITIAL_TASKS);
+  const [tasks, setTasks] = useState([]);
+  const [tasksLoading, setTasksLoading] = useState(Boolean(accessToken));
+  const [tasksError, setTasksError] = useState('');
+  const [tasksRefreshKey, setTasksRefreshKey] = useState(0);
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [myTaskScope, setMyTaskScope] = useState('all');
   const [myTaskPriorityFilter, setMyTaskPriorityFilter] = useState('all');
@@ -2231,6 +2424,30 @@ export default function Dashboard({ page = 'dashboard', user, onLogout, logoutPe
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [visibleCalendarDate, setVisibleCalendarDate] = useState(() => new Date());
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => new Date());
+
+  useEffect(() => {
+    if (!accessToken) {
+      setTasksLoading(false);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    setTasksLoading(true);
+    setTasksError('');
+
+    listTasks(accessToken, {}, { signal: controller.signal, onSession: onSessionRefresh })
+      .then((data) => {
+        setTasks(Array.isArray(data) ? data : []);
+        setTasksLoading(false);
+      })
+      .catch((error) => {
+        if (error.name === 'AbortError') return;
+        setTasksError(error.message || 'دریافت کارها از سرور ناموفق بود.');
+        setTasksLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [accessToken, onSessionRefresh, tasksRefreshKey]);
 
   const todayTasks = tasks.filter((task) => task.schedule === 'today');
   const totalTasks = todayTasks.length;
@@ -2257,17 +2474,7 @@ export default function Dashboard({ page = 'dashboard', user, onLogout, logoutPe
     return matchesScope && matchesPriority && matchesCategory && matchesSearch;
   });
 
-  const monthlyData = initialMonthlyData.map((item) => (
-    item.day === calendar.day
-      ? {
-          ...item,
-          completed: completedTasks,
-          total: totalTasks,
-          percentage: dailyPercentage,
-          future: false,
-        }
-      : item
-  ));
+  const monthlyData = createMonthlyData(calendar, tasks, now);
   const recordedDays = monthlyData.filter((item) => !item.future && item.total > 0);
   const monthlyCompleted = recordedDays.reduce((sum, item) => sum + item.completed, 0);
   const monthlyTotal = recordedDays.reduce((sum, item) => sum + item.total, 0);
@@ -2275,19 +2482,27 @@ export default function Dashboard({ page = 'dashboard', user, onLogout, logoutPe
     ? 0
     : Math.round(recordedDays.reduce((sum, item) => sum + item.percentage, 0) / recordedDays.length);
   const overallCompletion = monthlyTotal === 0 ? 0 : Math.round((monthlyCompleted / monthlyTotal) * 100);
-  const bestDay = recordedDays.reduce(
-    (best, item) => (item.percentage > best.percentage ? item : best),
-    recordedDays[0] ?? { day: calendar.day, percentage: 0 },
-  );
+  const bestDay = recordedDays.length === 0
+    ? null
+    : recordedDays.reduce(
+        (best, item) => (item.percentage > best.percentage ? item : best),
+        recordedDays[0],
+      );
 
-  function toggleTask(taskId) {
-    setTasks((current) => current.map((task) => (
-      task.id === taskId ? { ...task, completed: !task.completed } : task
-    )));
+  async function toggleTask(taskId) {
+    setTasksError('');
+    try {
+      const updated = await toggleTaskStatus(accessToken, taskId, { onSession: onSessionRefresh });
+      setTasks((current) => current.map((task) => (task.id === taskId ? updated : task)));
+    } catch (error) {
+      setTasksError(error.message || 'تغییر وضعیت کار ناموفق بود.');
+    }
   }
 
-  function addTask(task) {
-    setTasks((current) => [...current, task]);
+  async function addTask(taskPayload) {
+    setTasksError('');
+    const created = await createTask(accessToken, taskPayload, { onSession: onSessionRefresh });
+    setTasks((current) => [...current, created]);
     setPriorityFilter('all');
     setMyTaskScope('all');
     setMyTaskPriorityFilter('all');
@@ -2296,21 +2511,39 @@ export default function Dashboard({ page = 'dashboard', user, onLogout, logoutPe
     setAddTaskOpen(false);
   }
 
-  function deleteTask(taskId) {
-    setTasks((current) => current.filter((task) => task.id !== taskId));
+  async function deleteTask(taskId) {
+    setTasksError('');
+    try {
+      await deleteTaskById(accessToken, taskId, { onSession: onSessionRefresh });
+      setTasks((current) => current.filter((task) => task.id !== taskId));
+    } catch (error) {
+      setTasksError(error.message || 'حذف کار ناموفق بود.');
+    }
+  }
+
+  function handlePromptTaskCreated(created) {
+    setTasksError('');
+    setTasks((current) => [...current, created]);
+    setPriorityFilter('all');
+    setMyTaskScope('all');
+    setMyTaskPriorityFilter('all');
+    setCategoryFilter('all');
+    setSearchTerm('');
   }
 
   return (
     <div className="dashboard-page" dir="rtl">
-      <Sidebar monthlyRate={overallCompletion} activePage={page} />
+      <Sidebar monthlyRate={overallCompletion} activePage={page} user={user} />
 
       <main className="dashboard-workspace">
         <TopBar
+          tasks={tasks}
           searchTerm={searchTerm}
           onSearch={setSearchTerm}
           notificationsOpen={notificationsOpen}
           onToggleNotifications={() => setNotificationsOpen((current) => !current)}
           displayName={displayName}
+          user={user}
           onLogout={onLogout}
           logoutPending={logoutPending}
           searchPlaceholder={isCalendarPage
@@ -2323,6 +2556,25 @@ export default function Dashboard({ page = 'dashboard', user, onLogout, logoutPe
         />
 
         {logoutError && <div className="form-notice form-notice-error dashboard-session-error" role="alert">{logoutError}</div>}
+
+        {tasksError && (
+          <div className="dashboard-tasks-error" role="alert">
+            <span>{tasksError}</span>
+            <button
+              className="dashboard-retry-button"
+              type="button"
+              onClick={() => setTasksRefreshKey((current) => current + 1)}
+            >
+              تلاش مجدد
+            </button>
+          </div>
+        )}
+
+        {tasksLoading && (
+          <div className="dashboard-tasks-status" role="status" aria-live="polite">
+            در حال بارگذاری کارها از پایگاه داده…
+          </div>
+        )}
 
         {isTasksPage ? (
           <MyTasksView
@@ -2337,6 +2589,9 @@ export default function Dashboard({ page = 'dashboard', user, onLogout, logoutPe
             onToggle={toggleTask}
             onDelete={deleteTask}
             onAddTask={() => setAddTaskOpen(true)}
+            onPromptTaskCreated={handlePromptTaskCreated}
+            accessToken={accessToken}
+            onSessionRefresh={onSessionRefresh}
             searchTerm={searchTerm}
             now={now}
           />
@@ -2357,6 +2612,15 @@ export default function Dashboard({ page = 'dashboard', user, onLogout, logoutPe
             tasks={tasks}
             searchTerm={searchTerm}
             now={now}
+            accessToken={accessToken}
+            onSessionRefresh={onSessionRefresh}
+          />
+        ) : isSettingsPage ? (
+          <ProfileSettingsView
+            user={user}
+            theme={theme}
+            onThemeChange={onThemeChange}
+            now={now}
           />
         ) : (
           <div className="dashboard-content">
@@ -2376,6 +2640,12 @@ export default function Dashboard({ page = 'dashboard', user, onLogout, logoutPe
               </div>
             </time>
           </header>
+
+          <PromptTaskComposer
+            accessToken={accessToken}
+            onSessionRefresh={onSessionRefresh}
+            onTaskCreated={handlePromptTaskCreated}
+          />
 
           <section className="summary-section" aria-labelledby="today-overview-title">
             <div className="section-heading-row">

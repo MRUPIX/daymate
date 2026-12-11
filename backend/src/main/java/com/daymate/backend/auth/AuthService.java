@@ -223,6 +223,17 @@ public class AuthService {
         return userRepository.findById(userId).orElseThrow(InvalidCredentialsException::new);
     }
 
+    @Transactional
+    UserAccount updateTheme(String subject, String rawTheme) {
+        String normalizedTheme = rawTheme == null ? "" : rawTheme.trim().toLowerCase(Locale.ROOT);
+        if (!"classic".equals(normalizedTheme) && !"icpc".equals(normalizedTheme)) {
+            throw new AuthValidationException("theme", "Theme must be classic or icpc.");
+        }
+        UserAccount user = currentUser(subject);
+        user.updateTheme(normalizedTheme);
+        return userRepository.saveAndFlush(user);
+    }
+
     private AuthResult authenticate(UserAccount user, boolean rememberMe) {
         return issue(user, sessionService.create(user.getId(), rememberMe));
     }

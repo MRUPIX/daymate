@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom';
-import { login, logout, refreshSession, signup } from './auth.js';
+import AdminDashboard from './AdminDashboard.jsx';
+import { login, logout, refreshSession, signup, updatePreferences } from './auth.js';
 import Dashboard from './Dashboard.jsx';
+
+const THEME_STORAGE_KEY = 'daymate_theme';
+const DEFAULT_THEME = 'classic';
+
+function normalizeTheme(rawTheme) {
+  return rawTheme === 'icpc' ? 'icpc' : DEFAULT_THEME;
+}
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_PATTERN = /^[\p{L}\p{M}\p{N}_.-]+$/u;
@@ -16,6 +24,7 @@ const fieldMessages = {
 };
 const requestMessages = {
   invalid_credentials: 'ایمیل، نام کاربری یا رمز عبور نادرست است.',
+  account_disabled: 'این حساب کاربری مسدود شده است.',
   rate_limited: 'تعداد تلاش‌ها زیاد است. کمی بعد دوباره تلاش کنید.',
   network_error: 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.',
 };
@@ -184,7 +193,7 @@ function VisualPanel() {
   );
 }
 
-function AuthPage({ mode, onAuthenticated }) {
+function AuthPage({ mode, onAuthenticated, theme, onToggleTheme }) {
   const isSignup = mode === 'signup';
   const content = pageContent[mode];
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -309,6 +318,16 @@ function AuthPage({ mode, onAuthenticated }) {
           </div>
 
           <div className="form-content">
+            <div className="auth-theme-bar">
+              <button
+                type="button"
+                className="auth-theme-toggle"
+                onClick={onToggleTheme}
+                aria-label="تغییر تم ظاهری"
+              >
+                {theme === 'icpc' ? 'تم فعال: سبک ICPC (تغییر به کلاسیک)' : 'تم فعال: کلاسیک (تغییر به ICPC)'}
+              </button>
+            </div>
             <header className="form-heading">
               <span className="form-eyebrow">{content.eyebrow}</span>
               <h1>{content.title}</h1>
@@ -493,6 +512,32 @@ export default function App() {
   const [session, setSession] = useState(undefined);
   const [logoutPending, setLogoutPending] = useState(false);
   const [logoutError, setLogoutError] = useState('');
+  const [theme, setTheme] = useState(() => {
+    try {
+      return normalizeTheme(window.localStorage.getItem(THEME_STORAGE_KEY));
+    } catch {
+      return DEFAULT_THEME;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', theme === 'icpc' ? '#facc15' : '#173f36');
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage access errors in restricted environments.
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    if (session?.user?.theme) {
+      setTheme(normalizeTheme(session.user.theme));
+    }
+  }, [session?.user?.theme]);
 
   useEffect(() => {
     let active = true;
@@ -502,6 +547,28 @@ export default function App() {
     );
     return () => { active = false; };
   }, []);
+
+  async function handleThemeChange(nextTheme) {
+    const normalized = normalizeTheme(nextTheme);
+    const previousTheme = theme;
+    setTheme(normalized);
+
+    if (!session?.accessToken) {
+      return;
+    }
+
+    try {
+      const updatedUser = await updatePreferences(
+        session.accessToken,
+        { theme: normalized },
+        { onSession: setSession },
+      );
+      setSession((current) => (current ? { ...current, user: updatedUser } : current));
+    } catch (error) {
+      setTheme(previousTheme);
+      throw error;
+    }
+  }
 
   async function handleLogout() {
     setLogoutPending(true);
@@ -527,19 +594,43 @@ export default function App() {
     );
   }
 
-  const dashboardProps = { user: session?.user, onLogout: handleLogout, logoutPending, logoutError };
+  const dashboardProps = {
+    user: session?.user,
+    accessToken: session?.accessToken,
+    theme,
+    onThemeChange: handleThemeChange,
+    onSessionRefresh: setSession,
+    onLogout: handleLogout,
+    logoutPending,
+    logoutError,
+  };
+
+  const toggleAuthTheme = () => setTheme((current) => (current === 'icpc' ? 'classic' : 'icpc'));
 
   return (
     <Routes>
       <Route element={session ? <Navigate to="/dashboard" replace /> : <Outlet />}>
-        <Route path="/login" element={<AuthPage key="login" mode="login" onAuthenticated={setSession} />} />
-        <Route path="/signup" element={<AuthPage key="signup" mode="signup" onAuthenticated={setSession} />} />
+        <Route
+          path="/login"
+          element={<AuthPage key="login" mode="login" onAuthenticated={setSession} theme={theme} onToggleTheme={toggleAuthTheme} />}
+        />
+        <Route
+          path="/signup"
+          element={<AuthPage key="signup" mode="signup" onAuthenticated={setSession} theme={theme} onToggleTheme={toggleAuthTheme} />}
+        />
       </Route>
       <Route element={session ? <Outlet /> : <Navigate to="/login" replace />}>
         <Route path="/dashboard" element={<Dashboard {...dashboardProps} />} />
         <Route path="/tasks" element={<Dashboard page="tasks" {...dashboardProps} />} />
         <Route path="/calendar" element={<Dashboard page="calendar" {...dashboardProps} />} />
         <Route path="/statistics" element={<Dashboard page="statistics" {...dashboardProps} />} />
+        <Route path="/settings" element={<Dashboard page="settings" {...dashboardProps} />} />
+        <Route
+          path="/admin"
+          element={session?.user?.role === 'ADMIN'
+            ? <AdminDashboard {...dashboardProps} />
+            : <Navigate to="/dashboard" replace />}
+        />
       </Route>
       <Route path="*" element={<Navigate to={session ? '/dashboard' : '/login'} replace />} />
     </Routes>
