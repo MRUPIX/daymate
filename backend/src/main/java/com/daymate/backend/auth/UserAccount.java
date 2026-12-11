@@ -54,6 +54,9 @@ public class UserAccount {
     @Column(nullable = false)
     private boolean enabled = true;
 
+    @Column(nullable = false, length = 20)
+    private String theme = "classic";
+
     protected UserAccount() {
     }
 
@@ -126,6 +129,10 @@ public class UserAccount {
         return enabled;
     }
 
+    public String getTheme() {
+        return theme == null ? "classic" : theme;
+    }
+
     public void updateRole(UserRole role) {
         if (role != null) {
             this.role = role;
@@ -134,6 +141,12 @@ public class UserAccount {
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
+    }
+
+    public void updateTheme(String theme) {
+        if (theme != null && !theme.isBlank()) {
+            this.theme = theme;
+        }
     }
 
     public void markEmailVerified(Instant verifiedAt) {

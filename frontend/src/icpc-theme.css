@@ -1,0 +1,1863 @@
+/* Scoped AUT-ICPC Dashboard, Admin & Prompt Theme (data-theme="icpc") */
+/* AUT-ICPC Neo-Brutalist / Comic / Lego-Brick Theme for Daymate Dashboard */
+
+html[data-theme="icpc"] .dashboard-page {
+  color: #111111;
+  background-color: #fffdf5;
+  background-image: radial-gradient(circle, rgba(17, 17, 17, 0.13) 1.25px, transparent 1.5px);
+  background-size: 14px 14px;
+  --dashboard-green: #111111;
+  --dashboard-green-dark: #000000;
+  --dashboard-coral: #ef4444;
+  --dashboard-lime: #facc15;
+  --dashboard-blue: #2563eb;
+  --dashboard-sky: #93c5fd;
+  --dashboard-mint: #a7f3d0;
+  --dashboard-card: #ffffff;
+  --dashboard-border: #111111;
+  --dashboard-text-muted: #4b5563;
+  --icpc-shadow: 4px 4px 0 0 #111111;
+  --icpc-shadow-sm: 2px 2px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .dashboard-page button:focus-visible,
+html[data-theme="icpc"] .dashboard-page a:focus-visible,
+html[data-theme="icpc"] .dashboard-page input:focus-visible,
+html[data-theme="icpc"] .dashboard-page select:focus-visible,
+html[data-theme="icpc"] .dashboard-page textarea:focus-visible,
+html[data-theme="icpc"] .dashboard-page [tabindex="0"]:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Sidebar */
+html[data-theme="icpc"] .dashboard-sidebar {
+  border-left: 3px solid #111111;
+  color: #111111;
+  background-color: #ffffff;
+  background-image: none;
+  box-shadow: none;
+}
+
+html[data-theme="icpc"] .dashboard-sidebar::before {
+  top: 0;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  width: auto;
+  height: 10px;
+  border: 0;
+  border-bottom: 3px solid #111111;
+  border-radius: 0;
+  background: linear-gradient(90deg, #ef4444 0 33.3%, #facc15 33.3% 66.6%, #2563eb 66.6% 100%);
+  box-shadow: none;
+}
+
+html[data-theme="icpc"] .dashboard-sidebar::after {
+  display: none;
+}
+
+html[data-theme="icpc"] .dashboard-brand {
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  padding: 8px 10px;
+  color: #111111;
+  background: #fffdf5;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .dashboard-brand-mark svg rect {
+  fill: #facc15;
+  stroke: #111111;
+  stroke-width: 3;
+}
+
+html[data-theme="icpc"] .dashboard-brand-mark svg path {
+  stroke: #111111;
+}
+
+html[data-theme="icpc"] .dashboard-brand strong {
+  color: #111111;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .dashboard-brand small {
+  color: #4b5563;
+  font-weight: 700;
+}
+
+html[data-theme="icpc"] .dashboard-nav {
+  gap: 8px;
+}
+
+html[data-theme="icpc"] .dashboard-nav-item {
+  border: 2px solid transparent;
+  border-radius: 4px;
+  color: #111111;
+  font-weight: 800;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+html[data-theme="icpc"] .dashboard-nav-item:hover {
+  border-color: #111111;
+  color: #111111;
+  background: #fffdf5;
+  box-shadow: var(--icpc-shadow-sm);
+  transform: translate(1px, 1px);
+}
+
+html[data-theme="icpc"] .dashboard-nav-item-active,
+html[data-theme="icpc"] .dashboard-nav-item-active:hover {
+  border: 2.5px solid #111111;
+  color: #111111;
+  background: #facc15;
+  box-shadow: 3px 3px 0 0 #111111;
+  transform: none;
+}
+
+html[data-theme="icpc"] .dashboard-nav-item-active i {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #111111;
+  border-radius: 2px;
+  background: #ef4444;
+  box-shadow: none;
+}
+
+html[data-theme="icpc"] .sidebar-insight {
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #93c5fd;
+  box-shadow: var(--icpc-shadow);
+}
+
+html[data-theme="icpc"] .sidebar-insight-icon {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .sidebar-insight p strong {
+  color: #111111;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .sidebar-insight p span {
+  color: #111111;
+  font-weight: 600;
+}
+
+html[data-theme="icpc"] .sidebar-insight b {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  padding: 2px 7px;
+  color: #111111;
+  background: #ffffff;
+}
+
+/* Topbar */
+html[data-theme="icpc"] .dashboard-topbar {
+  border-bottom: 3px solid #111111;
+  background: #ffffff;
+  backdrop-filter: none;
+}
+
+html[data-theme="icpc"] .dashboard-search > svg {
+  stroke: #111111;
+}
+
+html[data-theme="icpc"] .dashboard-search input {
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #fffdf5;
+  box-shadow: 3px 3px 0 0 #111111;
+  font-weight: 700;
+}
+
+html[data-theme="icpc"] .dashboard-search input:focus {
+  border-color: #2563eb;
+  background: #ffffff;
+  box-shadow: 3px 3px 0 0 #2563eb;
+}
+
+html[data-theme="icpc"] .dashboard-search input::placeholder {
+  color: #6b7280;
+}
+
+html[data-theme="icpc"] .dashboard-search kbd {
+  border: 1.5px solid #111111;
+  border-radius: 3px;
+  color: #111111;
+  background: #facc15;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .topbar-icon-button {
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #facc15;
+  box-shadow: 3px 3px 0 0 #111111;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+html[data-theme="icpc"] .topbar-icon-button:hover {
+  border-color: #111111;
+  color: #111111;
+  background: #fde047;
+  box-shadow: 1px 1px 0 0 #111111;
+  transform: translate(2px, 2px);
+}
+
+html[data-theme="icpc"] .notification-dot {
+  border: 2px solid #111111;
+  background: #ef4444;
+}
+
+html[data-theme="icpc"] .notification-panel {
+  border: 3px solid #111111;
+  border-radius: 6px;
+  color: #111111;
+  background: #ffffff;
+  box-shadow: 5px 5px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .notification-header {
+  border-bottom: 2px solid #111111;
+}
+
+html[data-theme="icpc"] .notification-header span {
+  border: 1.5px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #facc15;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .notification-item + .notification-item {
+  border-top: 2px dashed rgba(17, 17, 17, 0.16);
+}
+
+html[data-theme="icpc"] .notification-symbol {
+  border: 2px solid #111111;
+  border-radius: 4px;
+}
+
+html[data-theme="icpc"] .notification-symbol-coral {
+  color: #ffffff;
+  background: #ef4444;
+}
+
+html[data-theme="icpc"] .notification-symbol-lime {
+  color: #111111;
+  background: #a7f3d0;
+}
+
+html[data-theme="icpc"] .notification-item small {
+  color: #4b5563;
+}
+
+html[data-theme="icpc"] .dashboard-profile {
+  color: #111111;
+}
+
+html[data-theme="icpc"] .profile-avatar {
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #93c5fd;
+  box-shadow: var(--icpc-shadow-sm);
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .profile-copy strong {
+  color: #111111;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .profile-copy small {
+  color: #4b5563;
+  font-weight: 700;
+}
+
+html[data-theme="icpc"] .dashboard-logout {
+  border: 2.5px solid #111111 !important;
+  border-radius: 4px !important;
+  padding: 7px 14px !important;
+  color: #111111 !important;
+  background: #ffffff !important;
+  box-shadow: var(--icpc-shadow-sm);
+  font-weight: 800;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+html[data-theme="icpc"] .dashboard-logout:hover {
+  color: #ffffff !important;
+  background: #ef4444 !important;
+  box-shadow: 1px 1px 0 0 #111111;
+  text-decoration: none !important;
+  transform: translate(1px, 1px);
+}
+
+/* Headings, Badges & Date Chips */
+html[data-theme="icpc"] .welcome-overline,
+html[data-theme="icpc"] .section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 2px solid #111111;
+  border-radius: 4px;
+  padding: 3px 10px;
+  color: #111111;
+  background: #93c5fd;
+  box-shadow: var(--icpc-shadow-sm);
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .welcome-overline i {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #111111;
+  border-radius: 2px;
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .dashboard-welcome h1,
+html[data-theme="icpc"] .my-tasks-heading h1,
+html[data-theme="icpc"] .calendar-page-heading h1,
+html[data-theme="icpc"] .statistics-page-heading h1,
+html[data-theme="icpc"] .section-heading-row h2,
+html[data-theme="icpc"] .card-heading h2,
+html[data-theme="icpc"] .tasks-card-header h2,
+html[data-theme="icpc"] .quick-statistics-heading h2,
+html[data-theme="icpc"] .task-modal-header h2,
+html[data-theme="icpc"] .my-tasks-list-heading h2,
+html[data-theme="icpc"] .task-focus-heading h2,
+html[data-theme="icpc"] .task-categories-heading h2,
+html[data-theme="icpc"] .calendar-month-title-wrap h2,
+html[data-theme="icpc"] .calendar-agenda-card h2,
+html[data-theme="icpc"] .calendar-month-progress h2,
+html[data-theme="icpc"] .statistics-card-heading h2,
+html[data-theme="icpc"] .statistics-goal-heading h2 {
+  color: #111111;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .dashboard-welcome > div > p,
+html[data-theme="icpc"] .my-tasks-heading > div:first-child > p,
+html[data-theme="icpc"] .calendar-page-heading > div > p,
+html[data-theme="icpc"] .statistics-page-heading > div:first-child > p {
+  color: #4b5563;
+  font-weight: 600;
+}
+
+html[data-theme="icpc"] .dashboard-welcome time,
+html[data-theme="icpc"] .my-tasks-heading-actions time,
+html[data-theme="icpc"] .statistics-heading-actions time,
+html[data-theme="icpc"] .month-selector {
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #ffffff;
+  box-shadow: 3px 3px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .dashboard-welcome time > span,
+html[data-theme="icpc"] .my-tasks-heading-actions time > svg,
+html[data-theme="icpc"] .statistics-heading-actions time svg {
+  color: #111111;
+}
+
+html[data-theme="icpc"] .dashboard-welcome time > span {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .dashboard-welcome time small,
+html[data-theme="icpc"] .my-tasks-heading-actions time small,
+html[data-theme="icpc"] .summary-date-label {
+  color: #4b5563;
+  font-weight: 700;
+}
+
+html[data-theme="icpc"] .dashboard-welcome time strong,
+html[data-theme="icpc"] .my-tasks-heading-actions time strong {
+  color: #111111;
+  font-weight: 900;
+}
+
+/* Primary Action Buttons */
+html[data-theme="icpc"] .add-task-button,
+html[data-theme="icpc"] .my-tasks-add-button,
+html[data-theme="icpc"] .calendar-add-button,
+html[data-theme="icpc"] .calendar-agenda-add,
+html[data-theme="icpc"] .modal-submit-button,
+html[data-theme="icpc"] .my-tasks-empty-state > button {
+  border: 3px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #facc15;
+  box-shadow: var(--icpc-shadow);
+  font-weight: 900;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+html[data-theme="icpc"] .add-task-button:hover,
+html[data-theme="icpc"] .my-tasks-add-button:hover,
+html[data-theme="icpc"] .calendar-add-button:hover,
+html[data-theme="icpc"] .calendar-agenda-add:hover,
+html[data-theme="icpc"] .modal-submit-button:hover,
+html[data-theme="icpc"] .my-tasks-empty-state > button:hover {
+  color: #111111;
+  background: #fde047;
+  box-shadow: var(--icpc-shadow-sm);
+  transform: translate(2px, 2px);
+}
+
+html[data-theme="icpc"] .add-task-button:active,
+html[data-theme="icpc"] .my-tasks-add-button:active,
+html[data-theme="icpc"] .calendar-add-button:active,
+html[data-theme="icpc"] .calendar-agenda-add:active,
+html[data-theme="icpc"] .modal-submit-button:active,
+html[data-theme="icpc"] .my-tasks-empty-state > button:active {
+  box-shadow: 0 0 0 0 #111111;
+  transform: translate(4px, 4px);
+}
+
+/* Cards & Summary Tiles */
+html[data-theme="icpc"] .dashboard-card,
+html[data-theme="icpc"] .summary-card,
+html[data-theme="icpc"] .quick-stat-card,
+html[data-theme="icpc"] .my-task-summary-card,
+html[data-theme="icpc"] .calendar-glance-card,
+html[data-theme="icpc"] .statistics-metric-card,
+html[data-theme="icpc"] .statistics-goal-card {
+  border: 3px solid #111111;
+  border-radius: 6px;
+  color: #111111;
+  background: #ffffff;
+  box-shadow: var(--icpc-shadow);
+}
+
+html[data-theme="icpc"] .summary-card::after,
+html[data-theme="icpc"] .my-task-summary-card::after,
+html[data-theme="icpc"] .statistics-metric-card::after,
+html[data-theme="icpc"] .statistics-goal-card::after {
+  height: 5px;
+}
+
+html[data-theme="icpc"] .summary-card:hover,
+html[data-theme="icpc"] .quick-stat-card:hover {
+  box-shadow: 6px 6px 0 0 #111111;
+  transform: translate(-1px, -1px);
+}
+
+html[data-theme="icpc"] .summary-card-total {
+  --card-accent: #2563eb;
+  --card-soft: #93c5fd;
+  --card-icon: #111111;
+}
+
+html[data-theme="icpc"] .summary-card-completed {
+  --card-accent: #16a34a;
+  --card-soft: #a7f3d0;
+  --card-icon: #111111;
+}
+
+html[data-theme="icpc"] .summary-card-pending {
+  --card-accent: #facc15;
+  --card-soft: #facc15;
+  --card-icon: #111111;
+}
+
+html[data-theme="icpc"] .summary-card-overdue {
+  --card-accent: #ef4444;
+  --card-soft: #ef4444;
+  --card-icon: #ffffff;
+}
+
+html[data-theme="icpc"] .summary-icon,
+html[data-theme="icpc"] .quick-stat-icon,
+html[data-theme="icpc"] .my-task-summary-icon,
+html[data-theme="icpc"] .calendar-glance-card > span,
+html[data-theme="icpc"] .statistics-metric-icon {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .summary-card > div > span,
+html[data-theme="icpc"] .quick-stat-card > div > span,
+html[data-theme="icpc"] .my-task-summary-card > div > span,
+html[data-theme="icpc"] .calendar-glance-card small,
+html[data-theme="icpc"] .statistics-metric-label {
+  color: #4b5563;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .summary-card > div > strong,
+html[data-theme="icpc"] .quick-stat-card > div > strong,
+html[data-theme="icpc"] .my-task-summary-card > div > strong,
+html[data-theme="icpc"] .calendar-glance-card strong,
+html[data-theme="icpc"] .statistics-metric-card > strong {
+  color: #111111;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .summary-card > div > small,
+html[data-theme="icpc"] .quick-stat-card > div > small,
+html[data-theme="icpc"] .my-task-summary-card > div > small,
+html[data-theme="icpc"] .calendar-glance-card p,
+html[data-theme="icpc"] .statistics-metric-card > small {
+  color: #4b5563;
+  font-weight: 600;
+}
+
+html[data-theme="icpc"] .quick-stat-green {
+  color: #111111;
+  background: #a7f3d0;
+}
+
+html[data-theme="icpc"] .quick-stat-coral {
+  color: #ffffff;
+  background: #ef4444;
+}
+
+html[data-theme="icpc"] .quick-stat-yellow {
+  color: #111111;
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .quick-stat-blue {
+  color: #111111;
+  background: #93c5fd;
+}
+
+html[data-theme="icpc"] .my-task-summary-card {
+  --my-summary-accent: #2563eb;
+  --my-summary-soft: #93c5fd;
+  --my-summary-icon: #111111;
+}
+
+html[data-theme="icpc"] .my-task-summary-today {
+  --my-summary-accent: #facc15;
+  --my-summary-soft: #facc15;
+  --my-summary-icon: #111111;
+}
+
+html[data-theme="icpc"] .my-task-summary-done {
+  --my-summary-accent: #16a34a;
+  --my-summary-soft: #a7f3d0;
+  --my-summary-icon: #111111;
+}
+
+html[data-theme="icpc"] .my-task-summary-late {
+  --my-summary-accent: #ef4444;
+  --my-summary-soft: #ef4444;
+  --my-summary-icon: #ffffff;
+}
+
+/* Task Card Header & Filters */
+html[data-theme="icpc"] .tasks-card-header,
+html[data-theme="icpc"] .my-tasks-list-heading,
+html[data-theme="icpc"] .my-tasks-toolbar {
+  border-bottom: 2px solid #111111;
+}
+
+html[data-theme="icpc"] .task-filters > span {
+  color: #111111;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .task-filters button,
+html[data-theme="icpc"] .my-task-scope-tabs button,
+html[data-theme="icpc"] .calendar-category-filters button,
+html[data-theme="icpc"] .statistics-period-control button,
+html[data-theme="icpc"] .calendar-today-button,
+html[data-theme="icpc"] .calendar-month-navigation button {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #ffffff;
+  box-shadow: var(--icpc-shadow-sm);
+  font-weight: 800;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+html[data-theme="icpc"] .task-filters button:hover,
+html[data-theme="icpc"] .my-task-scope-tabs button:hover,
+html[data-theme="icpc"] .calendar-category-filters button:hover,
+html[data-theme="icpc"] .statistics-period-control button:hover,
+html[data-theme="icpc"] .calendar-today-button:hover,
+html[data-theme="icpc"] .calendar-month-navigation button:hover {
+  background: #fffdf5;
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .task-filters .task-filter-active,
+html[data-theme="icpc"] .my-task-scope-tabs .my-task-scope-active,
+html[data-theme="icpc"] .calendar-category-filters .calendar-category-active,
+html[data-theme="icpc"] .statistics-period-control .statistics-period-active {
+  border-color: #111111;
+  color: #111111;
+  background: #facc15;
+  box-shadow: 2px 2px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .my-task-scope-tabs button b {
+  border: 1.5px solid #111111;
+  border-radius: 3px;
+  color: #111111;
+  background: #fffdf5;
+}
+
+html[data-theme="icpc"] .my-task-scope-tabs .my-task-scope-active b {
+  background: #ffffff;
+}
+
+html[data-theme="icpc"] .my-task-priority-select select {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #ffffff;
+  box-shadow: var(--icpc-shadow-sm);
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .my-task-priority-select select:focus {
+  border-color: #2563eb;
+  box-shadow: 2px 2px 0 0 #2563eb;
+}
+
+html[data-theme="icpc"] .my-tasks-result-count,
+html[data-theme="icpc"] .statistics-card-badge,
+html[data-theme="icpc"] .statistics-average-pill,
+html[data-theme="icpc"] .task-categories-heading > span,
+html[data-theme="icpc"] .calendar-agenda-card > header > b {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #93c5fd;
+  box-shadow: var(--icpc-shadow-sm);
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .statistics-average-pill i {
+  border: 1.5px solid #111111;
+  background: #facc15;
+}
+
+/* Task Rows & Checkboxes & Badges */
+html[data-theme="icpc"] .dashboard-task-item,
+html[data-theme="icpc"] .my-task-item,
+html[data-theme="icpc"] .calendar-agenda-task {
+  border-bottom: 2px dashed rgba(17, 17, 17, 0.16);
+}
+
+html[data-theme="icpc"] .dashboard-task-item:hover,
+html[data-theme="icpc"] .my-task-item:hover {
+  background: #fffdf5;
+}
+
+html[data-theme="icpc"] .dashboard-task-checkbox span {
+  border: 2px solid #111111;
+  border-radius: 3px;
+  background: #ffffff;
+}
+
+html[data-theme="icpc"] .dashboard-task-checkbox:hover span {
+  border-color: #111111;
+  background: #fef9c3;
+}
+
+html[data-theme="icpc"] .dashboard-task-checkbox input:checked + span {
+  border-color: #111111;
+  color: #111111;
+  background: #facc15;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .dashboard-task-copy strong,
+html[data-theme="icpc"] .my-task-copy > strong,
+html[data-theme="icpc"] .calendar-agenda-task > div > strong {
+  color: #111111;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .dashboard-task-copy p,
+html[data-theme="icpc"] .my-task-copy > p {
+  color: #4b5563;
+}
+
+html[data-theme="icpc"] .dashboard-task-completed .dashboard-task-copy strong,
+html[data-theme="icpc"] .my-task-item-completed .my-task-copy > strong,
+html[data-theme="icpc"] .calendar-agenda-task-completed > div > strong {
+  color: #6b7280;
+  text-decoration-color: #111111;
+}
+
+html[data-theme="icpc"] .priority-badge,
+html[data-theme="icpc"] .overdue-badge,
+html[data-theme="icpc"] .dashboard-task-meta time,
+html[data-theme="icpc"] .my-task-category,
+html[data-theme="icpc"] .my-task-meta time,
+html[data-theme="icpc"] .calendar-agenda-task > time {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  box-shadow: 1.5px 1.5px 0 0 #111111;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .priority-high {
+  color: #ffffff;
+  background: #ef4444;
+}
+
+html[data-theme="icpc"] .priority-medium {
+  color: #111111;
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .priority-low {
+  color: #111111;
+  background: #93c5fd;
+}
+
+html[data-theme="icpc"] .overdue-badge {
+  color: #ffffff;
+  background: #111111;
+}
+
+html[data-theme="icpc"] .dashboard-task-meta time,
+html[data-theme="icpc"] .my-task-meta time,
+html[data-theme="icpc"] .calendar-agenda-task > time {
+  color: #111111;
+  background: #fffdf5;
+}
+
+html[data-theme="icpc"] .my-task-category-green {
+  color: #ffffff;
+  background: #2563eb;
+}
+
+html[data-theme="icpc"] .my-task-category-coral {
+  color: #111111;
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .my-task-category-blue {
+  color: #111111;
+  background: #a7f3d0;
+}
+
+html[data-theme="icpc"] .my-task-category i {
+  border: 1.5px solid #111111;
+  background: #ffffff;
+}
+
+html[data-theme="icpc"] .my-task-delete-button {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #ffffff;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .my-task-delete-button:hover {
+  color: #ffffff;
+  background: #ef4444;
+}
+
+html[data-theme="icpc"] .my-task-group > header {
+  border-bottom: 2px solid #111111;
+}
+
+html[data-theme="icpc"] .my-task-group > header h3 {
+  color: #111111;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .my-task-group > header b {
+  border: 1.5px solid #111111;
+  border-radius: 4px;
+  padding: 2px 8px;
+  color: #111111;
+  background: #facc15;
+}
+
+/* My Tasks Aside */
+html[data-theme="icpc"] .task-focus-ring {
+  border: 2.5px solid #111111;
+  background: conic-gradient(#facc15 var(--task-completion, 0deg), #e5e7eb 0deg);
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .task-focus-ring::before {
+  border: 2px solid #111111;
+  background: #ffffff;
+}
+
+html[data-theme="icpc"] .task-focus-progress {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #f3f4f6;
+}
+
+html[data-theme="icpc"] .task-focus-progress span {
+  border-left: 2px solid #111111;
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .task-focus-next {
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  background: #93c5fd;
+  box-shadow: 3px 3px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .task-focus-next > span {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .task-focus-next time {
+  border: 1.5px solid #111111;
+  border-radius: 3px;
+  padding: 2px 6px;
+  color: #111111;
+  background: #ffffff;
+}
+
+html[data-theme="icpc"] .task-category-filters button {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #ffffff;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .task-category-filters button:hover {
+  background: #fffdf5;
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .task-category-filters .task-category-filter-active {
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .task-category-filter-symbol {
+  border: 1.5px solid #111111;
+  border-radius: 4px;
+}
+
+html[data-theme="icpc"] .task-category-filter-all { background: #ffffff; color: #111111; }
+html[data-theme="icpc"] .task-category-filter-green { background: #2563eb; color: #ffffff; }
+html[data-theme="icpc"] .task-category-filter-coral { background: #facc15; color: #111111; }
+html[data-theme="icpc"] .task-category-filter-blue { background: #a7f3d0; color: #111111; }
+
+/* Daily Progress & Celebration */
+html[data-theme="icpc"] .live-pill {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #a7f3d0;
+  box-shadow: var(--icpc-shadow-sm);
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .live-pill i {
+  border: 1.5px solid #111111;
+  background: #ef4444;
+  box-shadow: none;
+}
+
+html[data-theme="icpc"] .daily-progress-visual::before {
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.25), transparent 70%);
+}
+
+html[data-theme="icpc"] .progress-circle-track {
+  stroke: #e5e7eb;
+}
+
+html[data-theme="icpc"] .progress-circle-value {
+  stroke: #facc15;
+  filter: drop-shadow(2px 2px 0 #111111);
+}
+
+html[data-theme="icpc"] .daily-progress-number strong {
+  color: #111111;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .progress-celebration {
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  background: #fffdf5;
+  box-shadow: 3px 3px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .progress-celebration > span {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #facc15;
+}
+
+/* Charts */
+html[data-theme="icpc"] .chart-legend i,
+html[data-theme="icpc"] .statistics-chart-meta > span i {
+  border: 1.5px solid #111111;
+  background: #2563eb;
+}
+
+html[data-theme="icpc"] .chart-grid-line line,
+html[data-theme="icpc"] .statistics-chart-grid line {
+  stroke: rgba(17, 17, 17, 0.14);
+}
+
+html[data-theme="icpc"] .chart-grid-line text,
+html[data-theme="icpc"] .statistics-chart-grid text,
+html[data-theme="icpc"] .chart-day-label,
+html[data-theme="icpc"] .statistics-chart-label {
+  fill: #4b5563;
+  font-weight: 700;
+}
+
+html[data-theme="icpc"] .chart-day-current {
+  fill: #111111;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .chart-line,
+html[data-theme="icpc"] .statistics-chart-line {
+  stroke: #111111;
+  stroke-width: 3;
+}
+
+html[data-theme="icpc"] .statistics-average-line {
+  stroke: #ef4444;
+  stroke-dasharray: 6 4;
+}
+
+html[data-theme="icpc"] .chart-point-dot,
+html[data-theme="icpc"] .statistics-point-dot {
+  fill: #facc15;
+  stroke: #111111;
+  stroke-width: 2.5;
+}
+
+html[data-theme="icpc"] .chart-point-active .chart-point-dot,
+html[data-theme="icpc"] .statistics-chart-point-active .statistics-point-dot {
+  fill: #ef4444;
+}
+
+html[data-theme="icpc"] .statistics-point-halo {
+  fill: rgba(250, 204, 21, 0.45);
+}
+
+html[data-theme="icpc"] .chart-tooltip rect,
+html[data-theme="icpc"] .statistics-chart-tooltip rect {
+  fill: #111111;
+  stroke: #facc15;
+  stroke-width: 2;
+}
+
+html[data-theme="icpc"] .chart-tooltip-title,
+html[data-theme="icpc"] .statistics-tooltip-title {
+  fill: #facc15;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .chart-tooltip-value,
+html[data-theme="icpc"] .statistics-tooltip-value {
+  fill: #ffffff;
+}
+
+/* Calendar View */
+html[data-theme="icpc"] .calendar-date-highlight {
+  border: 3px solid #111111;
+  border-radius: 6px;
+  color: #111111;
+  background: #facc15;
+  box-shadow: var(--icpc-shadow);
+}
+
+html[data-theme="icpc"] .calendar-date-highlight::after {
+  border-color: rgba(17, 17, 17, 0.15);
+}
+
+html[data-theme="icpc"] .calendar-date-highlight > span,
+html[data-theme="icpc"] .calendar-date-highlight > strong,
+html[data-theme="icpc"] .calendar-date-highlight > p {
+  color: #111111;
+}
+
+html[data-theme="icpc"] .calendar-date-highlight > i {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #ffffff;
+  background: #2563eb;
+}
+
+html[data-theme="icpc"] .calendar-glance-coral > span {
+  color: #ffffff;
+  background: #ef4444;
+}
+
+html[data-theme="icpc"] .calendar-glance-lime > span {
+  color: #111111;
+  background: #a7f3d0;
+}
+
+html[data-theme="icpc"] .calendar-glance-gold > span {
+  color: #111111;
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .calendar-category-all { color: #111111; }
+html[data-theme="icpc"] .calendar-category-green { color: #2563eb; }
+html[data-theme="icpc"] .calendar-category-coral { color: #facc15; }
+html[data-theme="icpc"] .calendar-category-blue { color: #ef4444; }
+
+html[data-theme="icpc"] .calendar-weekdays span {
+  border-bottom: 2px solid #111111;
+  color: #111111;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .calendar-day {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #ffffff;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+html[data-theme="icpc"] .calendar-day:hover {
+  background: #fffdf5;
+  box-shadow: 2px 2px 0 0 #111111;
+  transform: translate(-1px, -1px);
+}
+
+html[data-theme="icpc"] .calendar-day-outside {
+  border-color: rgba(17, 17, 17, 0.25);
+  color: #9ca3af;
+  background: #f9fafb;
+}
+
+html[data-theme="icpc"] .calendar-day-selected {
+  border-color: #111111;
+  background: #fef9c3;
+  box-shadow: 3px 3px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .calendar-day-today .calendar-day-number {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #facc15;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .calendar-task-pill {
+  border: 1.5px solid #111111;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+html[data-theme="icpc"] .calendar-task-green {
+  color: #ffffff;
+  background: #2563eb;
+}
+
+html[data-theme="icpc"] .calendar-task-coral {
+  color: #111111;
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .calendar-task-blue {
+  color: #111111;
+  background: #a7f3d0;
+}
+
+html[data-theme="icpc"] .calendar-progress-track {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #f3f4f6;
+}
+
+html[data-theme="icpc"] .calendar-progress-track span {
+  border-left: 2px solid #111111;
+  background: #2563eb;
+}
+
+html[data-theme="icpc"] .calendar-progress-done { background: #a7f3d0; border: 1.5px solid #111111; }
+html[data-theme="icpc"] .calendar-progress-pending { background: #facc15; border: 1.5px solid #111111; }
+
+html[data-theme="icpc"] .calendar-progress-note {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #93c5fd;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .calendar-progress-note > svg {
+  color: #111111;
+}
+
+/* Statistics Page */
+html[data-theme="icpc"] .statistics-metric-card {
+  --stat-accent: #ef4444;
+  --stat-soft: #ef4444;
+  --stat-icon: #ffffff;
+}
+
+html[data-theme="icpc"] .statistics-metric-green {
+  --stat-accent: #16a34a;
+  --stat-soft: #a7f3d0;
+  --stat-icon: #111111;
+}
+
+html[data-theme="icpc"] .statistics-metric-blue {
+  --stat-accent: #2563eb;
+  --stat-soft: #93c5fd;
+  --stat-icon: #111111;
+}
+
+html[data-theme="icpc"] .statistics-metric-yellow {
+  --stat-accent: #facc15;
+  --stat-soft: #facc15;
+  --stat-icon: #111111;
+}
+
+html[data-theme="icpc"] .statistics-metric-badge {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #fffdf5;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .statistics-goal-heading > span {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .statistics-goal-ring {
+  border: 3px solid #111111;
+  background: conic-gradient(#facc15 var(--statistics-progress, 0deg), #e5e7eb 0deg);
+  box-shadow: var(--icpc-shadow);
+}
+
+html[data-theme="icpc"] .statistics-goal-ring::after {
+  border: 2.5px solid #111111;
+  background: #ffffff;
+}
+
+html[data-theme="icpc"] .statistics-goal-details > div {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #fffdf5;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .statistics-goal-details > div > span {
+  border: 1.5px solid #111111;
+  border-radius: 4px;
+  background: #93c5fd;
+  color: #111111;
+}
+
+html[data-theme="icpc"] .statistics-goal-note {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #a7f3d0;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .statistics-donut {
+  border: 3px solid #111111;
+  box-shadow: var(--icpc-shadow);
+}
+
+html[data-theme="icpc"] .statistics-donut::before {
+  border: 2.5px solid #111111;
+  background: #ffffff;
+}
+
+html[data-theme="icpc"] .statistics-category-list > li > i {
+  border: 1.5px solid #111111;
+  border-radius: 3px;
+}
+
+html[data-theme="icpc"] .statistics-category-progress,
+html[data-theme="icpc"] .statistics-priority-track {
+  border: 1.5px solid #111111;
+  border-radius: 4px;
+  background: #f3f4f6;
+}
+
+html[data-theme="icpc"] .statistics-priority-high { --priority-stat-color: #ef4444; }
+html[data-theme="icpc"] .statistics-priority-medium { --priority-stat-color: #facc15; }
+html[data-theme="icpc"] .statistics-priority-low { --priority-stat-color: #2563eb; }
+
+html[data-theme="icpc"] .statistics-priority-row > div > span i {
+  border: 1.5px solid #111111;
+}
+
+html[data-theme="icpc"] .statistics-priority-insight {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #93c5fd;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .statistics-priority-insight > span {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #facc15;
+  color: #111111;
+}
+
+/* Modal */
+html[data-theme="icpc"] .task-modal-backdrop {
+  background: rgba(17, 17, 17, 0.52);
+}
+
+html[data-theme="icpc"] .task-modal {
+  border: 3px solid #111111;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 8px 8px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .modal-close-button {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #ffffff;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .modal-close-button:hover {
+  color: #ffffff;
+  background: #ef4444;
+}
+
+html[data-theme="icpc"] .task-modal-form > input,
+html[data-theme="icpc"] .task-modal-form textarea,
+html[data-theme="icpc"] .modal-fields-row input,
+html[data-theme="icpc"] .modal-fields-row select,
+html[data-theme="icpc"] .modal-selected-date {
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #fffdf5;
+  box-shadow: 3px 3px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .task-modal-form > input:focus,
+html[data-theme="icpc"] .task-modal-form textarea:focus,
+html[data-theme="icpc"] .modal-fields-row input:focus,
+html[data-theme="icpc"] .modal-fields-row select:focus {
+  border-color: #2563eb;
+  background: #ffffff;
+  box-shadow: 3px 3px 0 0 #2563eb;
+}
+
+html[data-theme="icpc"] .modal-cancel-button {
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #ffffff;
+  box-shadow: var(--icpc-shadow);
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .modal-cancel-button:hover {
+  background: #f3f4f6;
+  box-shadow: var(--icpc-shadow-sm);
+  transform: translate(2px, 2px);
+}
+
+html[data-theme="icpc"] .modal-submit-button:disabled,
+html[data-theme="icpc"] .modal-cancel-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .dashboard-tasks-status,
+html[data-theme="icpc"] .dashboard-tasks-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 3px solid #111111;
+  border-radius: 6px;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .dashboard-tasks-status {
+  color: #111111;
+  background: #fef08a;
+}
+
+html[data-theme="icpc"] .dashboard-tasks-error {
+  color: #111111;
+  background: #fecaca;
+}
+
+html[data-theme="icpc"] .dashboard-retry-button {
+  padding: 6px 14px;
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  color: #111111;
+  background: #ffffff;
+  font-weight: 800;
+  box-shadow: var(--icpc-shadow-sm);
+  cursor: pointer;
+}
+
+html[data-theme="icpc"] .dashboard-retry-button:hover {
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .notification-empty,
+html[data-theme="icpc"] .statistics-empty {
+  margin: 0;
+  padding: 16px 12px;
+  text-align: center;
+  font-weight: 700;
+  color: #52525b;
+}
+
+/* Admin Panel Neo-Brutalist Theme */
+html[data-theme="icpc"] .admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+html[data-theme="icpc"] .admin-tab-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 3px solid #111111;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #111111;
+  font-weight: 800;
+  box-shadow: var(--icpc-shadow-sm);
+  cursor: pointer;
+}
+
+html[data-theme="icpc"] .admin-tab-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
+html[data-theme="icpc"] .admin-tab-button:hover {
+  background: #fef08a;
+}
+
+html[data-theme="icpc"] .admin-tab-button-active {
+  background: #facc15;
+  box-shadow: 4px 4px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .admin-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+html[data-theme="icpc"] .admin-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+html[data-theme="icpc"] .admin-panel-card {
+  padding: 20px;
+}
+
+html[data-theme="icpc"] .admin-link-button {
+  padding: 6px 12px;
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  background: #93c5fd;
+  color: #111111;
+  font-weight: 800;
+  box-shadow: var(--icpc-shadow-sm);
+  cursor: pointer;
+}
+
+html[data-theme="icpc"] .admin-link-button:hover {
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .admin-compact-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html[data-theme="icpc"] .admin-compact-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 2.5px solid #111111;
+  border-radius: 6px;
+  background: #fffdf5;
+}
+
+html[data-theme="icpc"] .admin-compact-list strong,
+html[data-theme="icpc"] .admin-user-cell strong {
+  display: block;
+  color: #111111;
+}
+
+html[data-theme="icpc"] .admin-compact-list small,
+html[data-theme="icpc"] .admin-user-cell small {
+  display: block;
+  color: #52525b;
+  font-size: 0.82rem;
+}
+
+html[data-theme="icpc"] .admin-compact-meta,
+html[data-theme="icpc"] .admin-status-stack,
+html[data-theme="icpc"] .admin-actions-row,
+html[data-theme="icpc"] .admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-theme="icpc"] .admin-filters select {
+  padding: 6px 12px;
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111111;
+  font-weight: 700;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 14px;
+}
+
+html[data-theme="icpc"] .admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 0.92rem;
+}
+
+html[data-theme="icpc"] .admin-table th {
+  padding: 10px 12px;
+  border-bottom: 3px solid #111111;
+  background: #fef9c3;
+  color: #111111;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+html[data-theme="icpc"] .admin-table td {
+  padding: 12px;
+  border-bottom: 2px solid #e4e4e7;
+  vertical-align: middle;
+}
+
+html[data-theme="icpc"] .admin-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111111;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+html[data-theme="icpc"] .admin-badge-admin {
+  background: #93c5fd;
+}
+
+html[data-theme="icpc"] .admin-badge-active {
+  background: #a7f3d0;
+}
+
+html[data-theme="icpc"] .admin-badge-danger {
+  background: #fecaca;
+}
+
+html[data-theme="icpc"] .admin-action-btn {
+  padding: 5px 10px;
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111111;
+  font-size: 0.8rem;
+  font-weight: 800;
+  box-shadow: 2px 2px 0 0 #111111;
+  cursor: pointer;
+}
+
+html[data-theme="icpc"] .admin-action-btn:hover:not(:disabled) {
+  background: #facc15;
+}
+
+html[data-theme="icpc"] .admin-action-warn {
+  background: #fef08a;
+}
+
+html[data-theme="icpc"] .admin-action-danger {
+  background: #fecaca;
+}
+
+html[data-theme="icpc"] .admin-action-danger:hover:not(:disabled) {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+html[data-theme="icpc"] .admin-action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (max-width: 960px) {
+  html[data-theme="icpc"] .admin-overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Prompt Task Composer Neo-Brutalist Theme */
+html[data-theme="icpc"] .prompt-composer-card {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: #ffffff;
+}
+
+html[data-theme="icpc"] .prompt-composer-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+html[data-theme="icpc"] .prompt-composer-header h2 {
+  margin: 4px 0 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #111111;
+}
+
+html[data-theme="icpc"] .prompt-composer-badge {
+  padding: 5px 12px;
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  background: #93c5fd;
+  color: #111111;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .prompt-composer-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+}
+
+html[data-theme="icpc"] .prompt-composer-form input {
+  flex: 1 1 320px;
+  padding: 12px 14px;
+  border: 3px solid #111111;
+  border-radius: 6px;
+  background: #fffdf5;
+  color: #111111;
+  font-size: 0.96rem;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .prompt-composer-form input:focus {
+  outline: none;
+  border-color: #2563eb;
+  background: #ffffff;
+  box-shadow: 3px 3px 0 0 #2563eb;
+}
+
+html[data-theme="icpc"] .prompt-composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+html[data-theme="icpc"] .prompt-preview-button,
+html[data-theme="icpc"] .prompt-submit-button {
+  padding: 11px 16px;
+  border: 3px solid #111111;
+  border-radius: 6px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: var(--icpc-shadow);
+}
+
+html[data-theme="icpc"] .prompt-preview-button {
+  background: #ffffff;
+  color: #111111;
+}
+
+html[data-theme="icpc"] .prompt-preview-button:hover:not(:disabled) {
+  background: #e0f2fe;
+}
+
+html[data-theme="icpc"] .prompt-submit-button {
+  background: #facc15;
+  color: #111111;
+}
+
+html[data-theme="icpc"] .prompt-submit-button:hover:not(:disabled) {
+  background: #fde047;
+  transform: translate(1px, 1px);
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .prompt-preview-button:disabled,
+html[data-theme="icpc"] .prompt-submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+html[data-theme="icpc"] .prompt-composer-samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+html[data-theme="icpc"] .prompt-composer-samples small {
+  color: #52525b;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .prompt-sample-chip {
+  padding: 4px 10px;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  background: #fffdf5;
+  color: #111111;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html[data-theme="icpc"] .prompt-sample-chip:hover:not(:disabled) {
+  background: #fef08a;
+}
+
+html[data-theme="icpc"] .prompt-success-notice {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 2.5px solid #111111;
+  border-radius: 6px;
+  background: #a7f3d0;
+  color: #111111;
+  font-weight: 800;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .prompt-preview-box {
+  margin-top: 14px;
+  padding: 16px;
+  border: 3px solid #111111;
+  border-radius: 6px;
+  background: #fefce8;
+  box-shadow: 4px 4px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .prompt-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+html[data-theme="icpc"] .prompt-preview-head span {
+  padding: 3px 9px;
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .prompt-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+html[data-theme="icpc"] .prompt-preview-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #111111;
+}
+
+html[data-theme="icpc"] .prompt-preview-grid input,
+html[data-theme="icpc"] .prompt-preview-grid select {
+  padding: 8px 10px;
+  border: 2.5px solid #111111;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111111;
+  font-weight: 700;
+}
+
+html[data-theme="icpc"] .prompt-preview-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@media (max-width: 820px) {
+  html[data-theme="icpc"] .prompt-preview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile Responsive Overrides */
+@media (max-width: 820px) {
+  html[data-theme="icpc"] .dashboard-sidebar {
+    border: 3px solid #111111;
+    border-radius: 6px;
+    background: #ffffff;
+    box-shadow: 4px 4px 0 0 #111111;
+  }
+
+  html[data-theme="icpc"] .dashboard-sidebar::before {
+    display: none;
+  }
+
+  html[data-theme="icpc"] .dashboard-nav-item {
+    border-radius: 4px;
+  }
+}
+
+/* Profile Settings & Theme Selector (data-theme="icpc") */
+html[data-theme="icpc"] .settings-profile-list > div {
+  border: 2.5px solid #111111;
+  border-radius: 6px;
+  background: #fffdf5;
+  box-shadow: 2px 2px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .settings-profile-list dt {
+  color: #4b5563;
+  font-weight: 800;
+}
+
+html[data-theme="icpc"] .settings-profile-list dd {
+  color: #111111;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .settings-save-notice {
+  border: 2.5px solid #111111;
+  border-radius: 6px;
+  background: #a7f3d0;
+  color: #111111;
+  font-weight: 800;
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .theme-option-card {
+  border: 3px solid #111111;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: var(--icpc-shadow);
+}
+
+html[data-theme="icpc"] .theme-option-card:hover:not(:disabled) {
+  background: #fefce8;
+  transform: translate(1px, 1px);
+  box-shadow: var(--icpc-shadow-sm);
+}
+
+html[data-theme="icpc"] .theme-option-active {
+  background: #facc15;
+  box-shadow: 5px 5px 0 0 #111111;
+}
+
+html[data-theme="icpc"] .theme-option-top strong {
+  color: #111111;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .theme-option-badge {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111111;
+  font-weight: 900;
+}
+
+html[data-theme="icpc"] .theme-option-active .theme-option-badge {
+  background: #111111;
+  color: #facc15;
+}
+
+html[data-theme="icpc"] .theme-option-card p {
+  color: #111111;
+  font-weight: 600;
+}
+
+html[data-theme="icpc"] .theme-swatches span {
+  border: 2px solid #111111;
+  border-radius: 4px;
+}
+

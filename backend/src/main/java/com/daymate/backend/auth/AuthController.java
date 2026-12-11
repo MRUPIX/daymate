@@ -22,6 +22,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -132,6 +133,13 @@ public class AuthController {
         return toUserResponse(authService.currentUser(jwt.getSubject()));
     }
 
+    @PatchMapping("/preferences")
+    UserResponse updatePreferences(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody UpdatePreferencesRequest request) {
+        return toUserResponse(authService.updateTheme(jwt.getSubject(), request.theme()));
+    }
+
     @PostMapping("/verify-email")
     ResponseEntity<AuthResponse> verifyEmail(
             @Valid @RequestBody TokenRequest request,
@@ -224,6 +232,7 @@ public class AuthController {
                 user.getEmail(),
                 user.getRole().name(),
                 user.isEnabled(),
+                user.getTheme(),
                 user.getCreatedAt(),
                 user.isEmailVerified());
     }
@@ -342,6 +351,12 @@ public class AuthController {
             Boolean rememberMe) {
     }
 
+    record UpdatePreferencesRequest(
+            @NotBlank(message = "Theme is required.")
+            @Size(max = 20, message = "Theme must not exceed 20 characters.")
+            String theme) {
+    }
+
     record AuthResponse(
             String accessToken,
             String tokenType,
@@ -356,6 +371,7 @@ public class AuthController {
             String email,
             String role,
             boolean enabled,
+            String theme,
             Instant createdAt,
             boolean emailVerified) {
     }

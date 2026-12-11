@@ -1,0 +1,1 @@
+ALTER TABLE app_users ADD COLUMN theme VARCHAR(20) NOT NULL DEFAULT 'classic';
